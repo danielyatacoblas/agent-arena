@@ -258,7 +258,89 @@ DeepSeek's hosted API is never used. Variable names are listed in [`.env.example
 
 ### Branching strategy (gitflow)
 
-GITGRAPH_BLOCK
+`main` holds releases, `staging` is the pre-release check, `develop` integrates. Work goes in `feature/*`, `test/*`, `docs/*` and `chore/*` (CI, infra, release) branches merged with `--no-ff`; urgent fixes go in `hotfix/*` from `main`, merged back into `staging` and `develop`. This is the real history of v0.1.0:
+
+```mermaid
+gitGraph
+  commit id: "bootstrap"
+  branch staging
+  branch develop
+  branch feature/providers-core
+  commit id: "providers base + pricing"
+  commit id: "Claude, Gemini, DeepSeek MaaS"
+  checkout develop
+  merge feature/providers-core
+  branch feature/ollama-replay
+  commit id: "Ollama adapter"
+  commit id: "cassettes replay"
+  checkout develop
+  merge feature/ollama-replay
+  branch feature/agent-loop
+  commit id: "tool loop + traces"
+  commit id: "arena run CLI"
+  checkout develop
+  merge feature/agent-loop
+  branch feature/evals
+  commit id: "100 tasks + BM25"
+  commit id: "checks + stats"
+  commit id: "judge tests"
+  checkout develop
+  merge feature/evals
+  branch feature/ace
+  commit id: "reflector + curator"
+  checkout develop
+  merge feature/ace
+  branch feature/leaderboard-demo
+  commit id: "leaderboard + verify"
+  commit id: "demo record/export"
+  checkout develop
+  merge feature/leaderboard-demo
+  branch feature/web-ui
+  commit id: "FastAPI + HTMX UI"
+  branch test/web-limits-sse
+  commit id: "limits + SSE tests"
+  checkout feature/web-ui
+  merge test/web-limits-sse
+  checkout develop
+  merge feature/web-ui
+  branch chore/ci
+  commit id: "GitHub Actions"
+  checkout develop
+  merge chore/ci
+  branch chore/infra
+  commit id: "Docker + Cloud Run"
+  checkout develop
+  merge chore/infra
+  branch docs/readme
+  commit id: "README + docs"
+  commit id: "video + screens"
+  checkout develop
+  merge docs/readme
+  branch chore/release-0.1.0
+  commit id: "release 0.1.0"
+  checkout develop
+  merge chore/release-0.1.0
+  checkout staging
+  merge develop
+  checkout main
+  merge staging
+  branch hotfix/reflector-no-rules
+  commit id: "fix reflector"
+  checkout main
+  merge hotfix/reflector-no-rules
+  checkout staging
+  merge hotfix/reflector-no-rules
+  checkout develop
+  merge hotfix/reflector-no-rules
+  branch docs/gitflow-graph
+  commit id: "README gitGraph"
+  checkout develop
+  merge docs/gitflow-graph
+  checkout staging
+  merge develop
+  checkout main
+  merge staging tag: "v0.1.0"
+```
 
 ### How to contribute
 
