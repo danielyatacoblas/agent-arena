@@ -1,0 +1,36 @@
+# Local stack. From the repo root:
+#   docker compose -f infra/docker-compose.yml up                  # UI in replay mode ($0, no model calls)
+#   docker compose -f infra/docker-compose.yml --profile ollama up # + local Ollama for real free runs
+name: agent-arena
+
+services:
+  arena:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+    ports:
+      - "127.0.0.1:8000:8080"
+    environment:
+      ARENA_MODE: ${ARENA_MODE:-replay}
+      ARENA_REPLAY_SPEED: "40"
+      OLLAMA_HOST: http://ollama:11434
+      ARENA_DAILY_CAP_USD: "0.25"
+      ARENA_MONTHLY_CAP_USD: "5"
+    volumes:
+      - arena-data:/data
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ollama"]
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama-models:/root/.ollama
+    # Pull the demo models once:
+    #   docker compose -f infra/docker-compose.yml exec ollama ollama pull qwen3:4b
+    #   docker compose -f infra/docker-compose.yml exec ollama ollama pull llama3.2:3b
+    #   docker compose -f infra/docker-compose.yml exec ollama ollama pull deepseek-r1:8b
+
+volumes:
+  arena-data:
+  ollama-models:

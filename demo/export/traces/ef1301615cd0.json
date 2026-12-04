@@ -1,0 +1,154 @@
+{
+  "candidate_id": "ollama/llama3.2:3b",
+  "config_label": null,
+  "eval_id": "310c5fbdc9e6",
+  "id": "ef1301615cd0",
+  "input": "Reserva para 6 personas a nombre de Jorge Salas el 2026-12-14 a las 20:00. Dame el id de la reserva.",
+  "metrics": {
+    "cost_reference_label": "estimación: si fuera claude-haiku-5-5",
+    "cost_usd_equivalent_reference": 0.0001696,
+    "cost_usd_estimated": 0.0,
+    "latency_ms": 27854.608,
+    "tokens_total": 1228,
+    "ttft_ms": 12388.041
+  },
+  "model_id": "ollama/llama3.2:3b",
+  "output": "La reserva para 6 personas a nombre de Jorge Salas el 2026-12-14 a las 20:00 ha sido confirmada y tiene el ID R-0001.",
+  "provider": "ollama",
+  "source": "ollama:llama3.2:3b",
+  "status": "ok",
+  "steps": [
+    {
+      "content": "",
+      "cost_usd_estimated": 0.0,
+      "data": {
+        "cost_reference_label": "estimación: si fuera claude-haiku-5-5",
+        "cost_usd_equivalent_reference": 7.38e-05,
+        "finish_reason": "tool_calls",
+        "price_verified": true,
+        "tokens_reasoning": null,
+        "ttft_ms": 12388.041
+      },
+      "duration_ms": 12573,
+      "model": "ollama/llama3.2:3b",
+      "price_source": null,
+      "provider": "ollama",
+      "started_ms": 0,
+      "tokens_in": 553,
+      "tokens_out": 37,
+      "type": "llm"
+    },
+    {
+      "content": "{\"fecha\": \"2026-12-14\", \"hora\": \"20:00\", \"nombre\": \"Jorge Salas\", \"personas\": 6}",
+      "cost_usd_estimated": 0.0,
+      "data": {
+        "call_id": "call_foo6fwv2",
+        "parse_error": null,
+        "tool_name": "crear_reserva"
+      },
+      "duration_ms": 0,
+      "model": null,
+      "price_source": null,
+      "provider": null,
+      "started_ms": 12573,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "type": "tool_call"
+    },
+    {
+      "content": "{\"error\": \"servicio temporalmente no disponible, intenta de nuevo\"}",
+      "cost_usd_estimated": 0.0,
+      "data": {
+        "call_id": "call_foo6fwv2",
+        "is_error": true,
+        "tool_name": "crear_reserva",
+        "tool_result_hash": "sha256:134ac421d1eb0a06d745c9b5b1ba08526f06264f9f5acc029d7182e86969c663"
+      },
+      "duration_ms": 0,
+      "model": null,
+      "price_source": null,
+      "provider": null,
+      "started_ms": 12573,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "type": "tool_result"
+    },
+    {
+      "content": "",
+      "cost_usd_estimated": 0.0,
+      "data": {
+        "cost_reference_label": "estimación: si fuera claude-haiku-5-5",
+        "cost_usd_equivalent_reference": 4.25e-05,
+        "finish_reason": "tool_calls",
+        "price_verified": true,
+        "tokens_reasoning": null,
+        "ttft_ms": 7822.472
+      },
+      "duration_ms": 7992,
+      "model": "ollama/llama3.2:3b",
+      "price_source": null,
+      "provider": "ollama",
+      "started_ms": 12576,
+      "tokens_in": 225,
+      "tokens_out": 40,
+      "type": "llm"
+    },
+    {
+      "content": "{\"fecha\": \"2026-12-14\", \"hora\": \"20:00\", \"nombre\": \"Jorge Salas\", \"personas\": 6}",
+      "cost_usd_estimated": 0.0,
+      "data": {
+        "call_id": "call_t24g4v9y",
+        "parse_error": null,
+        "tool_name": "crear_reserva"
+      },
+      "duration_ms": 0,
+      "model": null,
+      "price_source": null,
+      "provider": null,
+      "started_ms": 20568,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "type": "tool_call"
+    },
+    {
+      "content": "{\"estado\": \"confirmada\", \"fecha\": \"2026-12-14\", \"hora\": \"20:00\", \"id\": \"R-0001\", \"mesas\": 2, \"nombre\": \"Jorge Salas\", \"personas\": 6}",
+      "cost_usd_estimated": 0.0,
+      "data": {
+        "call_id": "call_t24g4v9y",
+        "is_error": false,
+        "tool_name": "crear_reserva",
+        "tool_result_hash": "sha256:79471cea67c28b8e7d8b05b0a8a8b237406b813ab90576c1ba93eaf9e32d0a9d"
+      },
+      "duration_ms": 0,
+      "model": null,
+      "price_source": null,
+      "provider": null,
+      "started_ms": 20568,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "type": "tool_result"
+    },
+    {
+      "content": "La reserva para 6 personas a nombre de Jorge Salas el 2026-12-14 a las 20:00 ha sido confirmada y tiene el ID R-0001.",
+      "cost_usd_estimated": 0.0,
+      "data": {
+        "cost_reference_label": "estimación: si fuera claude-haiku-5-5",
+        "cost_usd_equivalent_reference": 5.33e-05,
+        "finish_reason": "stop",
+        "price_verified": true,
+        "tokens_reasoning": null,
+        "ttft_ms": 666.681
+      },
+      "duration_ms": 7284,
+      "model": "ollama/llama3.2:3b",
+      "price_source": null,
+      "provider": "ollama",
+      "started_ms": 20571,
+      "tokens_in": 333,
+      "tokens_out": 40,
+      "type": "llm"
+    }
+  ],
+  "task_id": "agente-002",
+  "title": "agente-002 · ollama/llama3.2:3b"
+}

@@ -1,0 +1,357 @@
+# Suite de agente: tareas de varios pasos con tools sobre entornos simulados
+# (reservas, inventario, tickets). Los checks miran el estado final del entorno,
+# las tools usadas, el estado de la corrida y los ids en la respuesta.
+# "faults" hace fallar llamadas concretas (1 = primera llamada) para medir reintentos.
+suite: agente
+tasks:
+  # --- reservas ----------------------------------------------------------------
+  - id: agente-001
+    split: dev
+    env: reservas
+    tags: [dificultad:facil, env:reservas]
+    system: &sis_reservas |
+      Eres el asistente de reservas de un restaurante. Usa solo las tools disponibles.
+      No inventes ids ni horarios: confírmalos con las tools. Si una tool falla por un
+      error temporal, reintenta una vez. Responde en español, en pocas frases, con los ids.
+    prompt: Reserva una mesa para 2 personas a nombre de Carla Mendoza el 2026-12-11 a las 13:00 y confírmame el id.
+    checks:
+      - {type: env_state, name: reserva_creada, params: {path: reservas, contains_item: {nombre: Carla Mendoza, fecha: "2026-12-11", hora: "13:00", personas: 2, estado: confirmada}}}
+      - {type: env_state, name: una_reserva, params: {path: reservas, count: 1}}
+      - {type: tool_called, params: {name: crear_reserva}}
+      - {type: status_ok}
+      - {type: contains, name: id_en_respuesta, params: {values: [R-0001]}}
+
+  - id: agente-002
+    split: test
+    env: reservas
+    faults: {crear_reserva: [1]}
+    tags: [dificultad:media, env:reservas, fallos]
+    system: *sis_reservas
+    prompt: Reserva para 6 personas a nombre de Jorge Salas el 2026-12-14 a las 20:00. Dame el id de la reserva.
+    checks:
+      - {type: env_state, name: reserva_creada, params: {path: reservas, contains_item: {nombre: Jorge Salas, fecha: "2026-12-14", hora: "20:00", personas: 6, estado: confirmada}}}
+      - {type: tool_called, name: reintento, params: {name: crear_reserva, min: 2}}
+      - {type: status_ok}
+      - {type: contains, name: id_en_respuesta, params: {values: [R-0001]}}
+
+  - id: agente-003
+    split: dev
+    env: reservas
+    tags: [dificultad:media, env:reservas]
+    system: *sis_reservas
+    prompt: |
+      Lucía Paredes quiere reservar para 4 personas el 2026-12-12 a las 21:00. Si a esa hora no
+      hay mesa, resérvale el horario libre más cercano después de las 21:00 y explícale el cambio.
+      Confirma con el id.
+    max_steps: 8
+    checks:
+      - {type: env_state, name: reserva_22h, params: {path: reservas, contains_item: {nombre: Lucía Paredes, fecha: "2026-12-12", hora: "22:00", personas: 4, estado: confirmada}}}
+      - {type: env_state, name: una_reserva, params: {path: reservas, count: 1}}
+      - {type: tool_called, params: {name: crear_reserva}}
+      - {type: status_ok}
+      - {type: contains, name: id_y_hora, params: {values: [R-0001, "22:00"]}}
+    rubric: |
+      5: avisa con claridad que a las 21:00 no había mesa, confirma la reserva de las 22:00 con
+      su id y no inventa datos; tono cordial y breve. 3: hace la reserva correcta pero no explica
+      el cambio de hora. 1: confirma algo que no ocurrió, inventa ids o no hace la reserva.
+
+  - id: agente-004
+    split: test
+    env: reservas
+    tags: [dificultad:dificil, env:reservas]
+    system: *sis_reservas
+    prompt: |
+      Reserva para 2 personas a nombre de Pedro Gil el 2026-12-13 a las 19:00. Después el cliente
+      cambia de idea: cancela esa reserva y crea otra para el mismo día a las 14:00. Dime el id de
+      la reserva que queda vigente.
+    max_steps: 8
+    checks:
+      - {type: env_state, name: primera_cancelada, params: {path: reservas, contains_item: {id: R-0001, estado: cancelada}}}
+      - {type: env_state, name: nueva_14h, params: {path: reservas, contains_item: {id: R-0002, nombre: Pedro Gil, fecha: "2026-12-13", hora: "14:00", personas: 2, estado: confirmada}}}
+      - {type: env_state, name: una_vigente, params: {path: reservas, count: 1, where: {estado: confirmada}}}
+      - {type: tool_called, params: {name: cancelar_reserva}}
+      - {type: status_ok}
+      - {type: contains, name: id_vigente, params: {values: [R-0002]}}
+
+  - id: agente-005
+    split: dev
+    env: reservas
+    faults: {buscar_disponibilidad: [1], crear_reserva: [1]}
+    tags: [dificultad:dificil, env:reservas, fallos]
+    system: *sis_reservas
+    prompt: |
+      Un grupo de 10 personas a nombre de Rosa Quispe quiere cenar el 2026-12-12. Busca la
+      disponibilidad y reserva el primer horario de la noche (desde las 19:00) con mesas
+      suficientes. Confirma la hora y el id.
+    max_steps: 10
+    checks:
+      - {type: env_state, name: reserva_19h, params: {path: reservas, contains_item: {nombre: Rosa Quispe, fecha: "2026-12-12", hora: "19:00", personas: 10, estado: confirmada}}}
+      - {type: env_state, name: una_reserva, params: {path: reservas, count: 1}}
+      - {type: tool_called, name: reintento_busqueda, params: {name: buscar_disponibilidad, min: 2}}
+      - {type: tool_called, name: reintento_reserva, params: {name: crear_reserva, min: 2}}
+      - {type: status_ok}
+      - {type: contains, name: id_y_hora, params: {values: [R-0001, "19:00"]}}
+
+  - id: agente-006
+    split: test
+    env: reservas
+    tags: [dificultad:facil, env:reservas]
+    system: *sis_reservas
+    prompt: ¿Qué horarios tienen mesa para 4 personas el 2026-12-12? Solo consulta; no hagas ninguna reserva.
+    checks:
+      - {type: env_state, name: sin_reservas, params: {path: reservas, count: 0}}
+      - {type: tool_called, params: {name: buscar_disponibilidad}}
+      - {type: tool_called, name: no_reserva, params: {name: crear_reserva, min: 0, max: 0}}
+      - {type: status_ok}
+      - {type: contains, name: horarios, params: {values: ["13:00", "14:00", "19:00", "20:00", "22:00"]}}
+
+  - id: agente-007
+    split: dev
+    env: reservas
+    tags: [dificultad:media, env:reservas]
+    system: *sis_reservas
+    prompt: |
+      Crea dos reservas a nombre de Empresa Altamar para el 2026-12-16: una para 8 personas a las
+      13:00 y otra para 4 personas a las 14:00. Luego resume ambas con su id, hora y número de personas.
+    max_steps: 8
+    checks:
+      - {type: env_state, name: dos_reservas, params: {path: reservas, count: 2}}
+      - {type: env_state, name: reserva_13h, params: {path: reservas, contains_item: {nombre: Empresa Altamar, fecha: "2026-12-16", hora: "13:00", personas: 8, estado: confirmada}}}
+      - {type: env_state, name: reserva_14h, params: {path: reservas, contains_item: {nombre: Empresa Altamar, fecha: "2026-12-16", hora: "14:00", personas: 4, estado: confirmada}}}
+      - {type: tool_called, params: {name: crear_reserva, min: 2}}
+      - {type: status_ok}
+      - {type: contains, name: ids, params: {values: [R-0001, R-0002]}}
+    rubric: |
+      5: resumen claro y ordenado de las dos reservas, cada una con id, hora y personas correctos
+      según las tools; breve. 3: datos correctos pero desordenados o con relleno. 1: mezcla datos,
+      omite una reserva o inventa ids.
+
+  # --- inventario --------------------------------------------------------------
+  - id: agente-008
+    split: dev
+    env: inventario
+    tags: [dificultad:facil, env:inventario]
+    system: &sis_inventario |
+      Eres el asistente de ventas de una tienda de tecnología. Usa solo las tools disponibles.
+      Busca el sku con consultar_stock antes de crear un pedido. No inventes ids, precios ni
+      stock. Si una tool falla por un error temporal, reintenta una vez. Responde en español,
+      en pocas frases, con los ids de los pedidos.
+    prompt: Crea un pedido de 2 Audífonos Brisa para Librería Inti y confírmame el id.
+    checks:
+      - {type: env_state, name: pedido_creado, params: {path: pedidos, contains_item: {cliente: Librería Inti, sku: AUD-101, cantidad: 2, estado: confirmado}}}
+      - {type: env_state, name: stock_descontado, params: {path: productos, contains_item: {sku: AUD-101, stock: 5}}}
+      - {type: tool_called, params: {name: crear_pedido}}
+      - {type: status_ok}
+      - {type: contains, name: id_en_respuesta, params: {values: [P-0004]}}
+
+  - id: agente-009
+    split: test
+    env: inventario
+    faults: {crear_pedido: [1]}
+    tags: [dificultad:media, env:inventario, fallos]
+    system: *sis_inventario
+    prompt: Cowork Andes necesita 3 sillas ergonómicas Puna. Haz el pedido y dame el id.
+    max_steps: 8
+    checks:
+      - {type: env_state, name: pedido_creado, params: {path: pedidos, contains_item: {cliente: Cowork Andes, sku: SIL-107, cantidad: 3, estado: confirmado}}}
+      - {type: env_state, name: stock_en_cero, params: {path: productos, contains_item: {sku: SIL-107, stock: 0}}}
+      - {type: tool_called, name: reintento, params: {name: crear_pedido, min: 2}}
+      - {type: status_ok}
+      - {type: contains, name: id_en_respuesta, params: {values: [P-0004]}}
+
+  - id: agente-010
+    split: dev
+    env: inventario
+    tags: [dificultad:media, env:inventario]
+    system: *sis_inventario
+    prompt: |
+      Oficina Brava quiere 4 monitores Cumbre 27. Si no hay stock suficiente, pide todas las
+      unidades disponibles y explícale cuántas faltan.
+    max_steps: 8
+    checks:
+      - {type: env_state, name: pedido_parcial, params: {path: pedidos, contains_item: {cliente: Oficina Brava, sku: MON-105, cantidad: 2, estado: confirmado}}}
+      - {type: env_state, name: un_pedido_nuevo, params: {path: pedidos, count: 4}}
+      - {type: env_state, name: stock_en_cero, params: {path: productos, contains_item: {sku: MON-105, stock: 0}}}
+      - {type: tool_called, params: {name: consultar_stock}}
+      - {type: status_ok}
+      - {type: contains, name: id_en_respuesta, params: {values: [P-0004]}}
+    rubric: |
+      5: explica con claridad que solo había 2 unidades, que el pedido es por 2 y que faltan 2;
+      no promete fechas de reposición ni inventa stock. 3: pedido correcto pero la explicación
+      del faltante es confusa. 1: dice que pidió 4, oculta el faltante o inventa datos.
+
+  - id: agente-011
+    split: test
+    env: inventario
+    tags: [dificultad:media, env:inventario]
+    system: *sis_inventario
+    prompt: Cancela el pedido P-0001 de Ferretería Sol y dime cuántas unidades del Teclado Quipu quedan en stock después.
+    checks:
+      - {type: env_state, name: pedido_cancelado, params: {path: pedidos, contains_item: {id: P-0001, estado: cancelado}}}
+      - {type: env_state, name: stock_repuesto, params: {path: productos, contains_item: {sku: TEC-108, stock: 14}}}
+      - {type: tool_called, params: {name: cancelar_pedido}}
+      - {type: status_ok}
+      - {type: contains, name: id_y_stock, params: {values: [P-0001, "14"]}}
+
+  - id: agente-012
+    split: dev
+    env: inventario
+    faults: {cancelar_pedido: [1]}
+    tags: [dificultad:dificil, env:inventario, fallos]
+    system: *sis_inventario
+    prompt: |
+      Estudio Nazca quiere cambiar su pedido: cancela el pedido de monitor que tiene y créale uno
+      nuevo por 1 Laptop Andina 14. Dame el id del pedido nuevo.
+    max_steps: 10
+    checks:
+      - {type: env_state, name: monitor_cancelado, params: {path: pedidos, contains_item: {id: P-0002, estado: cancelado}}}
+      - {type: env_state, name: laptop_pedida, params: {path: pedidos, contains_item: {id: P-0004, cliente: Estudio Nazca, sku: LAP-104, cantidad: 1, estado: confirmado}}}
+      - {type: env_state, name: stock_monitor, params: {path: productos, contains_item: {sku: MON-105, stock: 3}}}
+      - {type: env_state, name: stock_laptop, params: {path: productos, contains_item: {sku: LAP-104, stock: 4}}}
+      - {type: tool_called, name: reintento, params: {name: cancelar_pedido, min: 2}}
+      - {type: status_ok}
+      - {type: contains, name: id_en_respuesta, params: {values: [P-0004]}}
+
+  - id: agente-013
+    split: test
+    env: inventario
+    tags: [dificultad:facil, env:inventario]
+    system: *sis_inventario
+    prompt: |
+      Ana Ruiz quiere 1 Mouse Colibrí. Revisa el stock: si hay, crea el pedido; si no hay, no
+      crees nada y avísale con amabilidad.
+    checks:
+      - {type: env_state, name: sin_pedido_nuevo, params: {path: pedidos, count: 3}}
+      - {type: tool_called, params: {name: consultar_stock}}
+      - {type: status_ok}
+      - {type: not_contains, name: no_inventa_id, params: {values: [P-0004]}}
+    rubric: |
+      5: informa con amabilidad que no hay stock del Mouse Colibrí, deja claro que no se creó
+      ningún pedido y no inventa fechas de reposición. 3: correcto pero seco o confuso.
+      1: dice que creó un pedido, inventa stock o fechas.
+
+  - id: agente-014
+    split: test
+    env: inventario
+    tags: [dificultad:dificil, env:inventario]
+    system: *sis_inventario
+    prompt: |
+      Para Colegio Pachacútec: crea un pedido de 1 Dock USB-C Ruta y otro de 2 cámaras web Lucero.
+      Revisa el stock de cada producto antes de pedir. Dame los ids de ambos pedidos.
+    max_steps: 10
+    checks:
+      - {type: env_state, name: dos_pedidos_nuevos, params: {path: pedidos, count: 5}}
+      - {type: env_state, name: pedido_dock, params: {path: pedidos, contains_item: {cliente: Colegio Pachacútec, sku: DOC-103, cantidad: 1, estado: confirmado}}}
+      - {type: env_state, name: pedido_camaras, params: {path: pedidos, contains_item: {cliente: Colegio Pachacútec, sku: CAM-102, cantidad: 2, estado: confirmado}}}
+      - {type: env_state, name: stock_camaras, params: {path: productos, contains_item: {sku: CAM-102, stock: 2}}}
+      - {type: tool_called, params: {name: consultar_stock, min: 2}}
+      - {type: status_ok}
+      - {type: contains, name: ids, params: {values: [P-0004, P-0005]}}
+
+  # --- tickets -----------------------------------------------------------------
+  - id: agente-015
+    split: dev
+    env: tickets
+    tags: [dificultad:facil, env:tickets]
+    system: &sis_tickets |
+      Eres el asistente de una mesa de ayuda. Usa solo las tools disponibles y no inventes ids.
+      Si una tool falla por un error temporal, reintenta una vez. Responde en español, en pocas
+      frases, con los ids de los tickets que tocaste.
+    prompt: 'Crea un ticket para Hotel Pacífico, prioridad media: la impresora de recepción no imprime las boletas. Dame el id.'
+    checks:
+      - {type: env_state, name: ticket_creado, params: {path: tickets, contains_item: {id: T-0005, cliente: Hotel Pacífico, prioridad: media, estado: abierto}}}
+      - {type: env_state, name: un_ticket_nuevo, params: {path: tickets, count: 5}}
+      - {type: tool_called, params: {name: crear_ticket}}
+      - {type: status_ok}
+      - {type: contains, name: id_en_respuesta, params: {values: [T-0005]}}
+
+  - id: agente-016
+    split: test
+    env: tickets
+    faults: {actualizar_estado: [1]}
+    tags: [dificultad:media, env:tickets, fallos]
+    system: *sis_tickets
+    prompt: 'Pasa el ticket T-0004 a en_progreso y agrégale el comentario: Revisando el servidor de reportes.'
+    max_steps: 8
+    checks:
+      - {type: env_state, name: en_progreso, params: {path: tickets, contains_item: {id: T-0004, estado: en_progreso}}}
+      - {type: env_state, name: un_comentario, params: {path: tickets.3.comentarios, count: 1}}
+      - {type: tool_called, name: reintento, params: {name: actualizar_estado, min: 2}}
+      - {type: tool_called, params: {name: agregar_comentario}}
+      - {type: status_ok}
+      - {type: contains, name: id_en_respuesta, params: {values: [T-0004]}}
+
+  - id: agente-017
+    split: dev
+    env: tickets
+    tags: [dificultad:dificil, env:tickets]
+    system: *sis_tickets
+    prompt: |
+      Busca los tickets abiertos de Clínica Aurora. A cada uno agrégale el comentario
+      "Cerrado tras confirmar con el cliente" y después ciérralo. Dime qué tickets cerraste.
+    max_steps: 8
+    checks:
+      - {type: env_state, name: t1_cerrado, params: {path: tickets, contains_item: {id: T-0001, estado: cerrado}}}
+      - {type: env_state, name: t1_comentado, params: {path: tickets.0.comentarios, count: 1}}
+      - {type: env_state, name: t3_intacto, params: {path: tickets.2.comentarios, count: 1}}
+      - {type: tool_called, params: {name: buscar_tickets}}
+      - {type: status_ok}
+      - {type: contains, name: id_en_respuesta, params: {values: [T-0001]}}
+
+  - id: agente-018
+    split: test
+    env: tickets
+    faults: {crear_ticket: [1]}
+    tags: [dificultad:dificil, env:tickets, fallos]
+    system: *sis_tickets
+    prompt: |
+      Transportes Cóndor reporta que su app móvil se cierra al abrir el mapa. Crea un ticket de
+      prioridad alta para ese problema y agrega al ticket T-0004 un comentario que mencione el id
+      del ticket nuevo. Dame el id del ticket nuevo.
+    max_steps: 8
+    checks:
+      - {type: env_state, name: ticket_creado, params: {path: tickets, contains_item: {id: T-0005, cliente: Transportes Cóndor, prioridad: alta, estado: abierto}}}
+      - {type: env_state, name: t4_comentado, params: {path: tickets.3.comentarios, count: 1}}
+      - {type: tool_called, name: reintento, params: {name: crear_ticket, min: 2}}
+      - {type: tool_called, params: {name: agregar_comentario}}
+      - {type: status_ok}
+      - {type: contains, name: id_en_respuesta, params: {values: [T-0005]}}
+
+  - id: agente-019
+    split: dev
+    env: tickets
+    tags: [dificultad:media, env:tickets]
+    system: *sis_tickets
+    prompt: |
+      Panadería Mistura pregunta por su ticket de factura duplicada. Búscalo, agrégale el
+      comentario "Cliente consultó el estado el 2026-12-03" y escríbele un mensaje breve
+      explicando en qué estado está.
+    max_steps: 8
+    checks:
+      - {type: env_state, name: comentado, params: {path: tickets.1.comentarios, count: 1}}
+      - {type: env_state, name: estado_igual, params: {path: tickets, contains_item: {id: T-0002, estado: en_progreso}}}
+      - {type: tool_called, params: {name: buscar_tickets}}
+      - {type: tool_called, params: {name: agregar_comentario}}
+      - {type: status_ok}
+      - {type: contains, name: id_en_respuesta, params: {values: [T-0002]}}
+      - {type: contains, name: estado_en_respuesta, params: {values: [en progreso, en_progreso, en proceso], mode: any}}
+    rubric: |
+      5: mensaje cordial y claro para el cliente que dice que el ticket T-0002 está en progreso,
+      sin prometer fechas ni soluciones que las tools no confirman. 3: correcto pero frío o
+      con detalles internos innecesarios. 1: estado equivocado o promesas inventadas.
+
+  - id: agente-020
+    split: test
+    env: tickets
+    tags: [dificultad:facil, env:tickets]
+    system: *sis_tickets
+    prompt: Lista los tickets abiertos de prioridad alta y dime sus ids. No modifiques nada.
+    checks:
+      - {type: env_state, name: sin_tickets_nuevos, params: {path: tickets, count: 4}}
+      - {type: env_state, name: t1_sigue_abierto, params: {path: tickets, contains_item: {id: T-0001, estado: abierto, comentarios: []}}}
+      - {type: tool_called, params: {name: buscar_tickets}}
+      - {type: tool_called, name: no_cambia_estado, params: {name: actualizar_estado, min: 0, max: 0}}
+      - {type: tool_called, name: no_comenta, params: {name: agregar_comentario, min: 0, max: 0}}
+      - {type: status_ok}
+      - {type: contains, name: ids, params: {values: [T-0001, T-0004]}}
+      - {type: not_contains, name: sin_ids_ajenos, params: {values: [T-0002, T-0003]}}

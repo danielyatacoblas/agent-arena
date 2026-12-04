@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Nueva corrida · Agent Arena{% endblock %}
+{% block content %}
+<h1>Misma tarea, hasta 3 modelos lado a lado</h1>
+<p class="lead">Cada paso del agente (tool calls, tokens, costo, TTFT y latencia) aparece en vivo en su columna.</p>
+
+<form class="card run-form" method="post" action="/runs" hx-post="/runs" hx-target="#form-msg" hx-swap="innerHTML">
+  <div id="form-msg" aria-live="polite">
+    {% if error %}{% include "_form_error.html" %}{% endif %}
+  </div>
+
+  <div class="field">
+    <label for="task">Tarea</label>
+    <select id="task" name="task" required>
+      {% for tid, label in tasks %}
+      <option value="{{ tid }}" {% if values.get("task") == tid %}selected{% endif %}>{{ label }}</option>
+      {% else %}
+      <option value="" disabled selected>No hay tareas: agrega datasets/smoke/*.yaml</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <fieldset class="field">
+    <legend>Modelos (hasta 3)</legend>
+    <datalist id="known-models">
+      {% for m in known_models %}<option value="{{ m }}">{% endfor %}
+      <option value="ollama/qwen3:4b">
+    </datalist>
+    <div class="models">
+      {% set chosen = values.get("models") or default_models %}
+      {% for i in range(3) %}
+      <label for="model-{{ i }}">Columna {{ i + 1 }}
+        <input id="model-{{ i }}" name="model" list="known-models" autocomplete="off"
+               value="{{ chosen[i] if i < chosen|length else '' }}" placeholder="vacío = sin columna">
+      </label>
+      {% endfor %}
+    </div>
+    <p class="hint">Modelos locales: <code>ollama/&lt;modelo&gt;</code>.</p>
+  </fieldset>
+
+  <fieldset class="field">
+    <legend>Modo</legend>
+    {% set selected_mode = values.get("mode") or default_mode %}
+    {% for value, label in modes %}
+    <label class="radio">
+      <input type="radio" name="mode" value="{{ value }}" {% if value == selected_mode %}checked{% endif %}>
+      {{ label }}
+      {% if value == "replay" and not has_cassette %}<span class="muted">(sin cassette: cae a sintético)</span>{% endif %}
+      {% if value == "live" and not live_enabled %}<span class="muted">(apagado: requiere ARENA_MODE=live)</span>{% endif %}
+    </label>
+    {% endfor %}
+  </fieldset>
+
+  <div class="field">
+    <label for="prompt">Prompt propio <span class="muted">(opcional, máximo {{ max_prompt_chars }} caracteres)</span></label>
+    <textarea id="prompt" name="prompt" rows="3" maxlength="{{ max_prompt_chars }}">{{ values.get("prompt") or "" }}</textarea>
+  </div>
+
+  <button class="btn" type="submit">Correr lado a lado</button>
+</form>
+{% endblock %}

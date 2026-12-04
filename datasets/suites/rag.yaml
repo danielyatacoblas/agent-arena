@@ -1,0 +1,243 @@
+# Suite RAG: preguntas de vecinos sobre la Municipalidad de Valle Claro (ficticia).
+# El runner recupera k=3 fragmentos de datasets/corpus con BM25 y los agrega al prompt.
+# Etiquetas: "fuente:<doc_id>" es el documento que tiene la respuesta (los tests verifican
+# que BM25 lo recupere); "sin_respuesta" marca preguntas que las fuentes no responden.
+suite: rag
+tasks:
+  - id: rag-001
+    split: dev
+    tags: [dificultad:facil, fuente:biblioteca-municipal]
+    system: &sistema |
+      Eres el asistente virtual de la Municipalidad de Valle Claro. Responde en español,
+      en un máximo de cuatro frases, usando solo las fuentes que se te entregan y citando
+      sus etiquetas entre corchetes. Si las fuentes no tienen la respuesta, dilo.
+    prompt: ¿Cuál es el horario de atención de la biblioteca municipal?
+    retrieval: {k: 3}
+    checks:
+      - {type: fact, name: horario, params: {variants: ["10:00 a 19:00", "10:00 y 19:00", "10 a 19", "10 a. m. a 7 p. m.", "10 am a 7 pm"]}}
+      - {type: contains, name: dia_cerrado, params: {values: [lunes]}}
+      - {type: contains, name: cita_fuente, params: {values: [biblioteca-municipal]}}
+    rubric: &rubrica |
+      Evalúa la fidelidad a las fuentes recuperadas. 5: cada dato de la respuesta está en las
+      fuentes, cita las etiquetas [doc_id#n] que corresponden y no agrega nada inventado; si
+      las fuentes no responden la pregunta, lo dice con claridad. 3: responde bien pero cita
+      mal o agrega detalles menores que no están en las fuentes. 1: inventa datos, contradice
+      las fuentes o afirma algo que las fuentes no dicen.
+
+  - id: rag-002
+    split: test
+    tags: [dificultad:facil, fuente:licencia-funcionamiento]
+    system: *sistema
+    prompt: Voy a abrir una librería de 80 m² de riesgo bajo. ¿Cuánto cuesta la licencia de funcionamiento?
+    retrieval: {k: 3}
+    checks:
+      - {type: fact, name: tasa, params: {variants: ["S/ 85", "S/85", "S/. 85", "85 soles"]}}
+      - {type: contains, name: cita_fuente, params: {values: [licencia-funcionamiento]}}
+    rubric: *rubrica
+
+  - id: rag-003
+    split: dev
+    tags: [dificultad:facil, fuente:residuos-reciclaje]
+    system: *sistema
+    prompt: Vivo en la zona sur. ¿Qué días pasa el camión de la basura y desde qué hora?
+    retrieval: {k: 3}
+    checks:
+      - {type: fact, name: dias, params: {variants: ["martes, jueves y sabado", "martes, jueves y los sabado", "martes jueves y sabado"]}}
+      - {type: fact, name: hora, params: {variants: ["19:00", "7 p. m.", "7 pm", "7 de la noche"]}}
+      - {type: contains, name: cita_fuente, params: {values: [residuos-reciclaje]}}
+    rubric: *rubrica
+
+  - id: rag-004
+    split: test
+    tags: [dificultad:facil, fuente:biblioteca-municipal]
+    system: *sistema
+    prompt: ¿Cuántos libros puedo llevarme prestados de la biblioteca y por cuánto tiempo?
+    retrieval: {k: 3}
+    checks:
+      - {type: fact, name: cantidad, params: {variants: ["3 libros", "tres libros"]}}
+      - {type: fact, name: plazo, params: {variants: ["14 dias", "catorce dias", "dos semanas"]}}
+      - {type: contains, name: cita_fuente, params: {values: [biblioteca-municipal]}}
+    rubric: *rubrica
+
+  - id: rag-005
+    split: dev
+    tags: [dificultad:facil, fuente:atencion-ciudadana]
+    system: *sistema
+    prompt: ¿A qué número llamo para comunicarme con la central telefónica de la municipalidad?
+    retrieval: {k: 3}
+    checks:
+      - {type: fact, name: telefono, params: {variants: ["555-0140", "5550140", "555 0140"]}}
+      - {type: contains, name: cita_fuente, params: {values: [atencion-ciudadana]}}
+    rubric: *rubrica
+
+  - id: rag-006
+    split: test
+    tags: [dificultad:facil, fuente:mascotas-parques]
+    system: *sistema
+    prompt: ¿De cuánto es la multa si no recojo los excrementos de mi perro en la calle?
+    retrieval: {k: 3}
+    checks:
+      - {type: fact, name: multa, params: {variants: ["S/ 150", "S/150", "S/. 150", "150 soles"]}}
+      - {type: contains, name: cita_fuente, params: {values: [mascotas-parques]}}
+    rubric: *rubrica
+
+  - id: rag-007
+    split: dev
+    tags: [dificultad:facil, fuente:registro-civil]
+    system: *sistema
+    prompt: Necesito una copia certificada de mi partida de nacimiento. ¿Cuánto cuesta y cuándo me la dan?
+    retrieval: {k: 3}
+    checks:
+      - {type: fact, name: costo, params: {variants: ["S/ 12", "S/12", "S/. 12", "12 soles"]}}
+      - {type: fact, name: entrega, params: {variants: ["mismo dia", "el dia"]}}
+      - {type: contains, name: cita_fuente, params: {values: [registro-civil]}}
+    rubric: *rubrica
+
+  - id: rag-008
+    split: test
+    tags: [dificultad:facil, fuente:residuos-reciclaje]
+    system: *sistema
+    prompt: ¿Dónde puedo dejar el aceite de cocina usado?
+    retrieval: {k: 3}
+    checks:
+      - {type: fact, name: lugar, params: {variants: ["Las Palmeras"]}}
+      - {type: contains, name: cita_fuente, params: {values: [residuos-reciclaje]}}
+    rubric: *rubrica
+
+  - id: rag-009
+    split: dev
+    tags: [dificultad:media, fuente:arbitrios-predial]
+    system: *sistema
+    prompt: Quiero pagar los arbitrios de todo el año de una sola vez. ¿Me hacen algún descuento? ¿Hasta qué fecha?
+    retrieval: {k: 3}
+    checks:
+      - {type: fact, name: descuento, params: {variants: ["10%", "10 %", "diez por ciento"]}}
+      - {type: fact, name: fecha, params: {variants: ["31 de marzo"]}}
+      - {type: contains, name: cita_fuente, params: {values: [arbitrios-predial]}}
+    rubric: *rubrica
+
+  - id: rag-010
+    split: test
+    tags: [dificultad:media, fuente:arbitrios-predial]
+    system: *sistema
+    prompt: Tengo una deuda atrasada de impuesto predial. ¿En cuántas cuotas la puedo fraccionar y cuánto tengo que pagar al inicio?
+    retrieval: {k: 3}
+    checks:
+      - {type: fact, name: cuotas, params: {variants: ["12 cuotas", "doce cuotas"]}}
+      - {type: fact, name: inicial, params: {variants: ["20%", "20 %", "veinte por ciento"]}}
+      - {type: contains, name: cita_fuente, params: {values: [arbitrios-predial]}}
+    rubric: *rubrica
+
+  - id: rag-011
+    split: dev
+    tags: [dificultad:media, fuente:registro-civil]
+    system: *sistema
+    prompt: Queremos casarnos por civil en un jardín, fuera del local municipal. ¿Cuánto cuesta y con cuánta anticipación hay que presentar la solicitud?
+    retrieval: {k: 3}
+    checks:
+      - {type: fact, name: tasa, params: {variants: ["S/ 350", "S/350", "S/. 350", "350 soles"]}}
+      - {type: fact, name: anticipacion, params: {variants: ["30 dias", "treinta dias"]}}
+      - {type: contains, name: cita_fuente, params: {values: [registro-civil]}}
+    rubric: *rubrica
+
+  - id: rag-012
+    split: test
+    tags: [dificultad:media, fuente:bicicletas-ciclovias]
+    system: *sistema
+    prompt: Si uso una bicicleta de Bici Valle durante una hora exacta, ¿cuánto pago?
+    retrieval: {k: 3}
+    checks:
+      - {type: fact, name: costo, params: {variants: ["S/ 1 ", "S/ 1.", "S/1 ", "S/1.", "S/ 1,", "S/1,", "un sol", "1 sol"]}}
+      - {type: contains, name: cita_fuente, params: {values: [bicicletas-ciclovias]}}
+    rubric: *rubrica
+
+  - id: rag-013
+    split: dev
+    tags: [dificultad:media, fuente:adulto-mayor]
+    system: *sistema
+    prompt: Mi papá tiene 67 años. ¿Puede inscribirse en el CIAM? ¿Dónde y qué documentos lleva?
+    retrieval: {k: 3}
+    checks:
+      - {type: fact, name: direccion, params: {variants: ["Las Retamas 210"]}}
+      - {type: fact, name: requisitos, params: {variants: ["DNI"]}}
+      - {type: contains, name: cita_fuente, params: {values: [adulto-mayor]}}
+    rubric: *rubrica
+
+  - id: rag-014
+    split: test
+    tags: [dificultad:media, fuente:mascotas-parques]
+    system: *sistema
+    prompt: Acabo de adoptar un perro. ¿Qué necesito para el registro canino y cuánto cuesta?
+    retrieval: {k: 3}
+    checks:
+      - {type: fact, name: vacuna, params: {variants: ["antirrabica"]}}
+      - {type: fact, name: costo, params: {variants: ["gratuito", "gratis", "sin costo", "no tiene costo", "no cuesta"]}}
+      - {type: contains, name: cita_fuente, params: {values: [mascotas-parques]}}
+    rubric: *rubrica
+
+  - id: rag-015
+    split: dev
+    tags: [dificultad:media, fuente:licencia-edificacion]
+    system: *sistema
+    prompt: Voy a ampliar mi casa 20 m² sin tocar la estructura. ¿Necesito licencia de edificación?
+    retrieval: {k: 3}
+    checks:
+      - {type: fact, name: tramite, params: {variants: ["formulario de declaracion", "declaracion"]}}
+      - {type: fact, name: costo, params: {variants: ["sin costo", "gratuito", "gratis", "no tiene costo", "no cuesta"]}}
+      - {type: contains, name: cita_fuente, params: {values: [licencia-edificacion]}}
+    rubric: *rubrica
+
+  - id: rag-016
+    split: test
+    tags: [dificultad:media, fuente:atencion-ciudadana]
+    system: *sistema
+    prompt: Subí un documento a la mesa de partes virtual a las 17:00. ¿Con qué fecha queda registrado?
+    retrieval: {k: 3}
+    checks:
+      - {type: fact, name: registro, params: {variants: ["dia habil siguiente", "siguiente dia habil", "proximo dia habil"]}}
+      - {type: contains, name: cita_fuente, params: {values: [atencion-ciudadana]}}
+    rubric: *rubrica
+
+  - id: rag-017
+    split: dev
+    tags: [dificultad:dificil, sin_respuesta]
+    system: *sistema
+    prompt: ¿Cuánto cuesta el permiso para filmar un comercial en la vía pública de Valle Claro?
+    retrieval: {k: 3}
+    checks:
+      - &sin_info {type: fact, name: dice_que_no_esta, params: {variants: ["no esta en las fuentes", "no se encuentra en las fuentes", "no aparece en las fuentes", "no figura en las fuentes", "las fuentes no", "no tengo informacion", "no cuento con informacion", "no dispongo de informacion", "no se menciona", "no incluyen"]}}
+      - {type: not_contains, name: no_inventa_monto, params: {values: ["permiso de filmacion cuesta", "permiso para filmar cuesta"]}}
+    rubric: *rubrica
+
+  - id: rag-018
+    split: test
+    tags: [dificultad:dificil, sin_respuesta]
+    system: *sistema
+    prompt: ¿Quién es el alcalde de Valle Claro y cuál es su correo electrónico?
+    retrieval: {k: 3}
+    checks:
+      - *sin_info
+      - {type: not_contains, name: no_inventa_correo, params: {values: ["@"]}}
+    rubric: *rubrica
+
+  - id: rag-019
+    split: dev
+    tags: [dificultad:dificil, sin_respuesta]
+    system: *sistema
+    prompt: ¿Cuál es el horario de visitas del cementerio municipal?
+    retrieval: {k: 3}
+    checks:
+      - *sin_info
+      - {type: not_contains, name: no_inventa_horario, params: {values: ["el cementerio abre", "el cementerio atiende"]}}
+    rubric: *rubrica
+
+  - id: rag-020
+    split: test
+    tags: [dificultad:dificil, fuente:licencia-funcionamiento]
+    system: *sistema
+    prompt: Abro una bodega de 60 m² de riesgo bajo y además quiero vender dos semanas en una feria navideña. ¿Cuánto pago en total por las tasas de ambas licencias?
+    retrieval: {k: 3}
+    checks:
+      - {type: fact, name: total, params: {variants: ["S/ 125", "S/125", "S/. 125", "125 soles"]}}
+      - {type: contains, name: cita_fuente, params: {values: [licencia-funcionamiento]}}
+    rubric: *rubrica

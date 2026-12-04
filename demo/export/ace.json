@@ -1,0 +1,148 @@
+{
+  "after": {
+    "cost_usd": 0.0,
+    "mean_score": 0.505208375,
+    "n_tasks": 8,
+    "pass_rate": 0.375
+  },
+  "before": {
+    "cost_usd": 0.0,
+    "mean_score": 0.302083375,
+    "n_tasks": 8,
+    "pass_rate": 0.25
+  },
+  "broken_tasks": [],
+  "conclusive": false,
+  "delta_ci": [
+    -0.075,
+    0.578125
+  ],
+  "delta_mean": 0.203125,
+  "eval_id_after": "712d9da7f192",
+  "eval_id_before": "310c5fbdc9e6",
+  "extra_cost_usd": 0.0,
+  "extra_prompt_tokens": 1168,
+  "fixed_tasks": [
+    "agente-002"
+  ],
+  "model_id": "ollama/qwen3:4b?think=false",
+  "model_source": "ollama:qwen3:4b",
+  "reflector_model": "ollama/llama3.2:3b",
+  "reflector_source": "ollama:llama3.2:3b",
+  "rules_evaluated": [
+    {
+      "approved_by": null,
+      "created_at": "2026-12-04T09:27:05+00:00",
+      "evidence": [
+        "e0acda293244"
+      ],
+      "harmed": 0,
+      "helped": 0,
+      "id": "Rc565f9f4",
+      "proposed_by": "ollama/llama3.2:3b",
+      "proposed_source": "ollama:llama3.2:3b",
+      "status": "proposed",
+      "text": "Requiere verificar si el usuario proporcionó las fechas en el formato AAAA-MM-DD"
+    },
+    {
+      "approved_by": null,
+      "created_at": "2026-12-04T09:27:07+00:00",
+      "evidence": [
+        "7dac61575009"
+      ],
+      "harmed": 0,
+      "helped": 0,
+      "id": "Ra6dd8d63",
+      "proposed_by": "ollama/llama3.2:3b",
+      "proposed_source": "ollama:llama3.2:3b",
+      "status": "proposed",
+      "text": "Verificar que el número de RUC tenga 11 dígitos"
+    },
+    {
+      "approved_by": null,
+      "created_at": "2026-12-04T09:27:14+00:00",
+      "evidence": [
+        "4ff79825866d"
+      ],
+      "harmed": 0,
+      "helped": 0,
+      "id": "Rf88a5799",
+      "proposed_by": "ollama/llama3.2:3b",
+      "proposed_source": "ollama:llama3.2:3b",
+      "status": "proposed",
+      "text": "Requiere exactamente 11 dígitos en el número de RUC"
+    },
+    {
+      "approved_by": null,
+      "created_at": "2026-12-04T09:27:14+00:00",
+      "evidence": [
+        "4ff79825866d"
+      ],
+      "harmed": 0,
+      "helped": 0,
+      "id": "R33e6ef34",
+      "proposed_by": "ollama/llama3.2:3b",
+      "proposed_source": "ollama:llama3.2:3b",
+      "status": "proposed",
+      "text": "Falta verificar el formato de la fecha para convertirla a YYYY-MM-DD"
+    },
+    {
+      "approved_by": null,
+      "created_at": "2026-12-04T09:27:14+00:00",
+      "evidence": [
+        "4ff79825866d"
+      ],
+      "harmed": 0,
+      "helped": 0,
+      "id": "Rd6c8f1fe",
+      "proposed_by": "ollama/llama3.2:3b",
+      "proposed_source": "ollama:llama3.2:3b",
+      "status": "proposed",
+      "text": "Falta verificar que el texto de la descripción incluya el nombre completo del emisor"
+    },
+    {
+      "approved_by": null,
+      "created_at": "2026-12-04T09:27:23+00:00",
+      "evidence": [
+        "6f6c5ad249a2"
+      ],
+      "harmed": 0,
+      "helped": 0,
+      "id": "R12cf5f3c",
+      "proposed_by": "ollama/llama3.2:3b",
+      "proposed_source": "ollama:llama3.2:3b",
+      "status": "proposed",
+      "text": "Verifica la fecha en el formato AAAA-MM-DD antes de extraer la fecha."
+    },
+    {
+      "approved_by": null,
+      "created_at": "2026-12-04T09:27:23+00:00",
+      "evidence": [
+        "6f6c5ad249a2"
+      ],
+      "harmed": 0,
+      "helped": 0,
+      "id": "Rc13967c1",
+      "proposed_by": "ollama/llama3.2:3b",
+      "proposed_source": "ollama:llama3.2:3b",
+      "status": "proposed",
+      "text": "Verifica que el texto de descripción contenga el nombre completo del emisor."
+    },
+    {
+      "approved_by": null,
+      "created_at": "2026-12-04T09:27:26+00:00",
+      "evidence": [
+        "5eec7c33e17b"
+      ],
+      "harmed": 0,
+      "helped": 0,
+      "id": "Rf7771c0f",
+      "proposed_by": "ollama/llama3.2:3b",
+      "proposed_source": "ollama:llama3.2:3b",
+      "status": "proposed",
+      "text": "Sé estricto con el número de palabras"
+    }
+  ],
+  "rules_status_note": "reglas propuestas, evaluadas antes de la aprobación humana (8 de 8 sin aprobar)",
+  "split": "test"
+}

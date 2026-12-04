@@ -1,0 +1,310 @@
+{
+  "eval_id": "310c5fbdc9e6",
+  "generated_at": "2026-12-04T14:16:59Z",
+  "items": [
+    {
+      "id": "leaderboard",
+      "kind": "leaderboard",
+      "path": "leaderboard.json",
+      "source": "ollama:deepseek-r1:8b,ollama:llama3.2:3b,ollama:qwen3:4b",
+      "title": "Leaderboard · 310c5fbdc9e6"
+    },
+    {
+      "id": "agente-002",
+      "kind": "run",
+      "path": "runs/agente-002.json",
+      "source": "ollama:deepseek-r1:8b,ollama:llama3.2:3b,ollama:qwen3:4b",
+      "title": "agente-002 · suite agente"
+    },
+    {
+      "id": "agente-004",
+      "kind": "run",
+      "path": "runs/agente-004.json",
+      "source": "ollama:deepseek-r1:8b,ollama:llama3.2:3b,ollama:qwen3:4b",
+      "title": "agente-004 · suite agente"
+    },
+    {
+      "id": "extraccion-002",
+      "kind": "run",
+      "path": "runs/extraccion-002.json",
+      "source": "ollama:deepseek-r1:8b,ollama:llama3.2:3b,ollama:qwen3:4b",
+      "title": "extraccion-002 · suite extraccion"
+    },
+    {
+      "id": "extraccion-004",
+      "kind": "run",
+      "path": "runs/extraccion-004.json",
+      "source": "ollama:deepseek-r1:8b,ollama:llama3.2:3b,ollama:qwen3:4b",
+      "title": "extraccion-004 · suite extraccion"
+    },
+    {
+      "id": "instrucciones-002",
+      "kind": "run",
+      "path": "runs/instrucciones-002.json",
+      "source": "ollama:deepseek-r1:8b,ollama:llama3.2:3b,ollama:qwen3:4b",
+      "title": "instrucciones-002 · suite instrucciones"
+    },
+    {
+      "id": "instrucciones-004",
+      "kind": "run",
+      "path": "runs/instrucciones-004.json",
+      "source": "ollama:deepseek-r1:8b,ollama:llama3.2:3b,ollama:qwen3:4b",
+      "title": "instrucciones-004 · suite instrucciones"
+    },
+    {
+      "id": "rag-002",
+      "kind": "run",
+      "path": "runs/rag-002.json",
+      "source": "ollama:deepseek-r1:8b,ollama:llama3.2:3b,ollama:qwen3:4b",
+      "title": "rag-002 · suite rag"
+    },
+    {
+      "id": "rag-004",
+      "kind": "run",
+      "path": "runs/rag-004.json",
+      "source": "ollama:deepseek-r1:8b,ollama:llama3.2:3b,ollama:qwen3:4b",
+      "title": "rag-004 · suite rag"
+    },
+    {
+      "id": "030b7d83fcb0",
+      "kind": "trace",
+      "path": "traces/030b7d83fcb0.json",
+      "source": "ollama:qwen3:4b",
+      "title": "extraccion-004 · ollama/qwen3:4b?think=false + reglas ACE (8)"
+    },
+    {
+      "id": "05a955ae7b0d",
+      "kind": "trace",
+      "path": "traces/05a955ae7b0d.json",
+      "source": "ollama:qwen3:4b",
+      "title": "instrucciones-004 · ollama/qwen3:4b?think=false + reglas ACE (8)"
+    },
+    {
+      "id": "063d031b53eb",
+      "kind": "trace",
+      "path": "traces/063d031b53eb.json",
+      "source": "ollama:qwen3:4b",
+      "title": "rag-004 · ollama/qwen3:4b?think=false + reglas ACE (8)"
+    },
+    {
+      "id": "2654a8afc805",
+      "kind": "trace",
+      "path": "traces/2654a8afc805.json",
+      "source": "ollama:qwen3:4b",
+      "title": "agente-004 · ollama/qwen3:4b?think=false"
+    },
+    {
+      "id": "2e07643f2afd",
+      "kind": "trace",
+      "path": "traces/2e07643f2afd.json",
+      "source": "ollama:deepseek-r1:8b",
+      "title": "agente-002 · ollama/deepseek-r1:8b"
+    },
+    {
+      "id": "30a692c495eb",
+      "kind": "trace",
+      "path": "traces/30a692c495eb.json",
+      "source": "ollama:llama3.2:3b",
+      "title": "instrucciones-002 · ollama/llama3.2:3b"
+    },
+    {
+      "id": "327bcaa249a9",
+      "kind": "trace",
+      "path": "traces/327bcaa249a9.json",
+      "source": "ollama:llama3.2:3b",
+      "title": "extraccion-002 · ollama/llama3.2:3b"
+    },
+    {
+      "id": "368b10602644",
+      "kind": "trace",
+      "path": "traces/368b10602644.json",
+      "source": "ollama:llama3.2:3b",
+      "title": "agente-004 · ollama/llama3.2:3b"
+    },
+    {
+      "id": "3914c1d31141",
+      "kind": "trace",
+      "path": "traces/3914c1d31141.json",
+      "source": "ollama:qwen3:4b",
+      "title": "rag-002 · ollama/qwen3:4b?think=false"
+    },
+    {
+      "id": "3f0d01af7380",
+      "kind": "trace",
+      "path": "traces/3f0d01af7380.json",
+      "source": "ollama:llama3.2:3b",
+      "title": "extraccion-004 · ollama/llama3.2:3b"
+    },
+    {
+      "id": "47dd52eaf03c",
+      "kind": "trace",
+      "path": "traces/47dd52eaf03c.json",
+      "source": "ollama:qwen3:4b",
+      "title": "extraccion-002 · ollama/qwen3:4b?think=false"
+    },
+    {
+      "id": "4edafd70c6a4",
+      "kind": "trace",
+      "path": "traces/4edafd70c6a4.json",
+      "source": "ollama:llama3.2:3b",
+      "title": "rag-002 · ollama/llama3.2:3b"
+    },
+    {
+      "id": "4fa5b19faea7",
+      "kind": "trace",
+      "path": "traces/4fa5b19faea7.json",
+      "source": "ollama:qwen3:4b",
+      "title": "extraccion-002 · ollama/qwen3:4b?think=false + reglas ACE (8)"
+    },
+    {
+      "id": "53ad1127d673",
+      "kind": "trace",
+      "path": "traces/53ad1127d673.json",
+      "source": "ollama:deepseek-r1:8b",
+      "title": "instrucciones-002 · ollama/deepseek-r1:8b"
+    },
+    {
+      "id": "588e9c6b57ab",
+      "kind": "trace",
+      "path": "traces/588e9c6b57ab.json",
+      "source": "ollama:deepseek-r1:8b",
+      "title": "extraccion-004 · ollama/deepseek-r1:8b"
+    },
+    {
+      "id": "6a99d0a00827",
+      "kind": "trace",
+      "path": "traces/6a99d0a00827.json",
+      "source": "ollama:qwen3:4b",
+      "title": "agente-004 · ollama/qwen3:4b?think=false + reglas ACE (8)"
+    },
+    {
+      "id": "6ce965843528",
+      "kind": "trace",
+      "path": "traces/6ce965843528.json",
+      "source": "ollama:deepseek-r1:8b",
+      "title": "rag-004 · ollama/deepseek-r1:8b"
+    },
+    {
+      "id": "83f756508c69",
+      "kind": "trace",
+      "path": "traces/83f756508c69.json",
+      "source": "ollama:qwen3:4b",
+      "title": "rag-004 · ollama/qwen3:4b?think=false"
+    },
+    {
+      "id": "841f0ddbcfc4",
+      "kind": "trace",
+      "path": "traces/841f0ddbcfc4.json",
+      "source": "ollama:qwen3:4b",
+      "title": "rag-002 · ollama/qwen3:4b?think=false + reglas ACE (8)"
+    },
+    {
+      "id": "8f30cced4e35",
+      "kind": "trace",
+      "path": "traces/8f30cced4e35.json",
+      "source": "ollama:llama3.2:3b",
+      "title": "instrucciones-004 · ollama/llama3.2:3b"
+    },
+    {
+      "id": "a26d8a541094",
+      "kind": "trace",
+      "path": "traces/a26d8a541094.json",
+      "source": "ollama:deepseek-r1:8b",
+      "title": "agente-004 · ollama/deepseek-r1:8b"
+    },
+    {
+      "id": "b4f3bd1dea5b",
+      "kind": "trace",
+      "path": "traces/b4f3bd1dea5b.json",
+      "source": "ollama:qwen3:4b",
+      "title": "extraccion-004 · ollama/qwen3:4b?think=false"
+    },
+    {
+      "id": "b5e717f0fbf4",
+      "kind": "trace",
+      "path": "traces/b5e717f0fbf4.json",
+      "source": "ollama:deepseek-r1:8b",
+      "title": "rag-002 · ollama/deepseek-r1:8b"
+    },
+    {
+      "id": "b7913bc848be",
+      "kind": "trace",
+      "path": "traces/b7913bc848be.json",
+      "source": "ollama:llama3.2:3b",
+      "title": "rag-004 · ollama/llama3.2:3b"
+    },
+    {
+      "id": "be6881f963b6",
+      "kind": "trace",
+      "path": "traces/be6881f963b6.json",
+      "source": "ollama:qwen3:4b",
+      "title": "agente-002 · ollama/qwen3:4b?think=false + reglas ACE (8)"
+    },
+    {
+      "id": "c8641a484fe8",
+      "kind": "trace",
+      "path": "traces/c8641a484fe8.json",
+      "source": "ollama:qwen3:4b",
+      "title": "instrucciones-002 · ollama/qwen3:4b?think=false + reglas ACE (8)"
+    },
+    {
+      "id": "d047c84f8285",
+      "kind": "trace",
+      "path": "traces/d047c84f8285.json",
+      "source": "ollama:qwen3:4b",
+      "title": "instrucciones-002 · ollama/qwen3:4b?think=false"
+    },
+    {
+      "id": "d2c14a757a6f",
+      "kind": "trace",
+      "path": "traces/d2c14a757a6f.json",
+      "source": "ollama:deepseek-r1:8b",
+      "title": "instrucciones-004 · ollama/deepseek-r1:8b"
+    },
+    {
+      "id": "d70b93d32ca1",
+      "kind": "trace",
+      "path": "traces/d70b93d32ca1.json",
+      "source": "ollama:qwen3:4b",
+      "title": "agente-002 · ollama/qwen3:4b?think=false"
+    },
+    {
+      "id": "e972e7e9c4d4",
+      "kind": "trace",
+      "path": "traces/e972e7e9c4d4.json",
+      "source": "ollama:deepseek-r1:8b",
+      "title": "extraccion-002 · ollama/deepseek-r1:8b"
+    },
+    {
+      "id": "ea283edf6396",
+      "kind": "trace",
+      "path": "traces/ea283edf6396.json",
+      "source": "ollama:qwen3:4b",
+      "title": "instrucciones-004 · ollama/qwen3:4b?think=false"
+    },
+    {
+      "id": "ef1301615cd0",
+      "kind": "trace",
+      "path": "traces/ef1301615cd0.json",
+      "source": "ollama:llama3.2:3b",
+      "title": "agente-002 · ollama/llama3.2:3b"
+    },
+    {
+      "id": "ace",
+      "kind": "ace",
+      "path": "ace.json",
+      "source": "ollama:qwen3:4b",
+      "title": "ACE antes/después · ollama/qwen3:4b?think=false"
+    },
+    {
+      "id": "judge_agreement",
+      "kind": "judge_agreement",
+      "path": "judge_agreement.json",
+      "source": "pending",
+      "title": "Acuerdo juez vs. humano (kappa)"
+    }
+  ],
+  "project": "agent-arena",
+  "repo_url": "https://github.com/danielyatacoblas/agent-arena",
+  "version": "0.1.0"
+}

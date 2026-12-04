@@ -1,0 +1,310 @@
+{
+  "eval_id": "310c5fbdc9e6",
+  "generated_at": "2026-12-04T14:16:59Z",
+  "manifest": {
+    "arena_version": "0.1.0",
+    "cassette": "cassettes\\demo.json",
+    "created_at": "2026-12-04T07:38:26+00:00",
+    "eval_id": "310c5fbdc9e6",
+    "judges": {
+      "ollama/deepseek-r1:8b": "ollama/llama3.2:3b",
+      "ollama/llama3.2:3b": "ollama/qwen3:4b?think=false",
+      "ollama/qwen3:4b?think=false": "ollama/llama3.2:3b"
+    },
+    "mode": "ollama",
+    "models": [
+      "ollama/deepseek-r1:8b",
+      "ollama/qwen3:4b?think=false",
+      "ollama/llama3.2:3b"
+    ],
+    "pass_threshold": 0.7,
+    "playbook": [],
+    "pricing_checked": "2026-12-03",
+    "seed": 0,
+    "sources": {
+      "ollama/deepseek-r1:8b": "ollama:deepseek-r1:8b",
+      "ollama/llama3.2:3b": "ollama:llama3.2:3b",
+      "ollama/qwen3:4b?think=false": "ollama:qwen3:4b"
+    },
+    "suites": {
+      "agente": "sha256:17f9b0715deecebcb73b3fe32b623ec3bf0685e0a06ba4616d60a9fd03d62d54",
+      "extraccion": "sha256:d2af6d2e71418b04355823e412fa2472e4bb7d3afc54477100eecbbc02c7665c",
+      "instrucciones": "sha256:ed0db775c321a39f6bb284f8232767a159e9b169ee220d62fc0b70b7bf48a033",
+      "rag": "sha256:bb84e1595b7e5c885bcc52a6cc5df179bf295151e6c85c850e0e9d93ae2e7fb7"
+    },
+    "task_ids": [
+      "agente-002",
+      "agente-004",
+      "extraccion-002",
+      "extraccion-004",
+      "instrucciones-002",
+      "instrucciones-004",
+      "rag-002",
+      "rag-004"
+    ],
+    "weights": {
+      "checks": 0.7,
+      "judge": 0.3
+    }
+  },
+  "notes": [
+    "Puntaje final = 0.7·checks + 0.3·judge; la tarea aprueba con puntaje >= 0.7.",
+    "IC 95% por bootstrap de percentiles (2000 remuestreos, semilla 0).",
+    "Costo equivalente = tokens de cada corrida a precio de lista de claude-haiku-5-5 (https://platform.claude.com/docs/en/about-claude/pricing, consultado 2026-12-03). Es una estimación, no un gasto real.",
+    "Ollama corre local: el costo real es 0.",
+    "Juez LLM (ollama/deepseek-r1:8b -> ollama/llama3.2:3b, ollama/llama3.2:3b -> ollama/qwen3:4b?think=false, ollama/qwen3:4b?think=false -> ollama/llama3.2:3b). Su acuerdo con etiquetas humanas se audita en judge_agreement.json; sin etiquetas, el juez no está validado.",
+    "Filas 'pendiente de corrida real (requiere gasto)': sin trazas live:*; métricas nulas, nada se inventa.",
+    "Incluye filas de la evaluación 712d9da7f192 (modo ollama, semilla 0, 8 tareas)."
+  ],
+  "price_sources": {
+    "claude-haiku-5-5": {
+      "checked": "2026-12-03",
+      "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "verified": true
+    },
+    "claude-sonnet-5-5": {
+      "checked": "2026-12-03",
+      "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "verified": true
+    },
+    "deepseek-v4.1-flash-maas": {
+      "checked": "2026-12-03",
+      "url": "https://www.getmaxim.ai/bifrost/llm-cost-calculator/provider/vertex_ai/model/deepseek-v4.1-flash-maas",
+      "verified": false
+    },
+    "gemini-3.5-flash-lite": {
+      "checked": "2026-12-03",
+      "url": "https://aistudio.google.com/docs/pricing",
+      "verified": false
+    }
+  },
+  "reference_label": "estimación: si fuera claude-haiku-5-5",
+  "reference_model": "claude-haiku-5-5",
+  "rows": [
+    {
+      "by_suite": {
+        "agente": 0.208334,
+        "extraccion": 1.0,
+        "instrucciones": 1.0,
+        "rag": 0.8125
+      },
+      "candidate_id": "ollama/deepseek-r1:8b",
+      "config_label": null,
+      "cost_per_success": 0.0,
+      "cost_usd_equivalent_reference": 0.0026816,
+      "cost_usd_total": 0.0,
+      "eval_id": "310c5fbdc9e6",
+      "family": "qwen",
+      "judge_family": "llama",
+      "judge_model": "ollama/llama3.2:3b",
+      "latency_ms_p50": 195351.009,
+      "latency_ms_p90": 413629.398,
+      "mean_score": 0.755208,
+      "model_id": "ollama/deepseek-r1:8b",
+      "n_tasks": 8,
+      "note": "salida real local (Ollama); costo real 0; costo equivalente = estimación: si fuera claude-haiku-5-5",
+      "pass_rate": 0.75,
+      "provider": "ollama",
+      "score_ci": [
+        0.499792,
+        0.9625
+      ],
+      "source": "ollama:deepseek-r1:8b",
+      "status": "measured",
+      "ttft_ms_p50": 159608.432
+    },
+    {
+      "by_suite": {
+        "agente": 0.75,
+        "extraccion": 0.3,
+        "instrucciones": 0.833333,
+        "rag": 1.0
+      },
+      "candidate_id": "ollama/llama3.2:3b",
+      "config_label": null,
+      "cost_per_success": 0.0,
+      "cost_usd_equivalent_reference": 0.0006515,
+      "cost_usd_total": 0.0,
+      "eval_id": "310c5fbdc9e6",
+      "family": "llama",
+      "judge_family": "qwen",
+      "judge_model": "ollama/qwen3:4b?think=false",
+      "latency_ms_p50": 24171.719,
+      "latency_ms_p90": 31559.471,
+      "mean_score": 0.720833,
+      "model_id": "ollama/llama3.2:3b",
+      "n_tasks": 8,
+      "note": "salida real local (Ollama); costo real 0; costo equivalente = estimación: si fuera claude-haiku-5-5",
+      "pass_rate": 0.5,
+      "provider": "ollama",
+      "score_ci": [
+        0.4625,
+        0.9375
+      ],
+      "source": "ollama:llama3.2:3b",
+      "status": "measured",
+      "ttft_ms_p50": 11398.933
+    },
+    {
+      "by_suite": {
+        "agente": 0.583333,
+        "extraccion": 0.5,
+        "instrucciones": 0.125,
+        "rag": 0.8125
+      },
+      "candidate_id": "ollama/qwen3:4b?think=false + reglas ACE (8)",
+      "config_label": "reglas ACE (8)",
+      "cost_per_success": 0.0,
+      "cost_usd_equivalent_reference": 0.0075336,
+      "cost_usd_total": 0.0,
+      "eval_id": "712d9da7f192",
+      "family": "qwen",
+      "judge_family": "llama",
+      "judge_model": "ollama/llama3.2:3b",
+      "latency_ms_p50": 243169.823,
+      "latency_ms_p90": 268471.899,
+      "mean_score": 0.505208,
+      "model_id": "ollama/qwen3:4b?think=false",
+      "n_tasks": 8,
+      "note": "salida real local (Ollama); costo real 0; costo equivalente = estimación: si fuera claude-haiku-5-5",
+      "pass_rate": 0.375,
+      "provider": "ollama",
+      "score_ci": [
+        0.21875,
+        0.809375
+      ],
+      "source": "ollama:qwen3:4b",
+      "status": "measured",
+      "ttft_ms_p50": 849.585
+    },
+    {
+      "by_suite": {
+        "agente": 0.083334,
+        "extraccion": 0.0,
+        "instrucciones": 0.125,
+        "rag": 1.0
+      },
+      "candidate_id": "ollama/qwen3:4b?think=false",
+      "config_label": null,
+      "cost_per_success": 0.0,
+      "cost_usd_equivalent_reference": 0.0068791,
+      "cost_usd_total": 0.0,
+      "eval_id": "310c5fbdc9e6",
+      "family": "qwen",
+      "judge_family": "llama",
+      "judge_model": "ollama/llama3.2:3b",
+      "latency_ms_p50": 376355.576,
+      "latency_ms_p90": 588589.535,
+      "mean_score": 0.302083,
+      "model_id": "ollama/qwen3:4b?think=false",
+      "n_tasks": 8,
+      "note": "salida real local (Ollama); costo real 0; costo equivalente = estimación: si fuera claude-haiku-5-5",
+      "pass_rate": 0.25,
+      "provider": "ollama",
+      "score_ci": [
+        0.041667,
+        0.583333
+      ],
+      "source": "ollama:qwen3:4b",
+      "status": "measured",
+      "ttft_ms_p50": 49340.762
+    },
+    {
+      "by_suite": null,
+      "candidate_id": "claude-haiku-5-5",
+      "config_label": null,
+      "cost_per_success": null,
+      "cost_usd_equivalent_reference": null,
+      "cost_usd_total": null,
+      "eval_id": null,
+      "family": "claude",
+      "judge_family": null,
+      "judge_model": null,
+      "latency_ms_p50": null,
+      "latency_ms_p90": null,
+      "mean_score": null,
+      "model_id": "claude-haiku-5-5",
+      "n_tasks": null,
+      "note": "pendiente de corrida real (requiere gasto)",
+      "pass_rate": null,
+      "provider": "claude",
+      "score_ci": null,
+      "source": null,
+      "status": "pending_real_run",
+      "ttft_ms_p50": null
+    },
+    {
+      "by_suite": null,
+      "candidate_id": "claude-sonnet-5-5",
+      "config_label": null,
+      "cost_per_success": null,
+      "cost_usd_equivalent_reference": null,
+      "cost_usd_total": null,
+      "eval_id": null,
+      "family": "claude",
+      "judge_family": null,
+      "judge_model": null,
+      "latency_ms_p50": null,
+      "latency_ms_p90": null,
+      "mean_score": null,
+      "model_id": "claude-sonnet-5-5",
+      "n_tasks": null,
+      "note": "pendiente de corrida real (requiere gasto)",
+      "pass_rate": null,
+      "provider": "claude",
+      "score_ci": null,
+      "source": null,
+      "status": "pending_real_run",
+      "ttft_ms_p50": null
+    },
+    {
+      "by_suite": null,
+      "candidate_id": "gemini-3.5-flash-lite",
+      "config_label": null,
+      "cost_per_success": null,
+      "cost_usd_equivalent_reference": null,
+      "cost_usd_total": null,
+      "eval_id": null,
+      "family": "gemini",
+      "judge_family": null,
+      "judge_model": null,
+      "latency_ms_p50": null,
+      "latency_ms_p90": null,
+      "mean_score": null,
+      "model_id": "gemini-3.5-flash-lite",
+      "n_tasks": null,
+      "note": "pendiente de corrida real (requiere gasto)",
+      "pass_rate": null,
+      "provider": "gemini",
+      "score_ci": null,
+      "source": null,
+      "status": "pending_real_run",
+      "ttft_ms_p50": null
+    },
+    {
+      "by_suite": null,
+      "candidate_id": "deepseek-v4.1-flash-maas",
+      "config_label": null,
+      "cost_per_success": null,
+      "cost_usd_equivalent_reference": null,
+      "cost_usd_total": null,
+      "eval_id": null,
+      "family": "deepseek",
+      "judge_family": null,
+      "judge_model": null,
+      "latency_ms_p50": null,
+      "latency_ms_p90": null,
+      "mean_score": null,
+      "model_id": "deepseek-v4.1-flash-maas",
+      "n_tasks": null,
+      "note": "pendiente de corrida real (requiere gasto)",
+      "pass_rate": null,
+      "provider": "deepseek-vertex",
+      "score_ci": null,
+      "source": null,
+      "status": "pending_real_run",
+      "ttft_ms_p50": null
+    }
+  ],
+  "schema_version": 1
+}

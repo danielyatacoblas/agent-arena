@@ -1,0 +1,44 @@
+{
+  "candidate_id": "ollama/llama3.2:3b",
+  "config_label": null,
+  "eval_id": "310c5fbdc9e6",
+  "id": "3f0d01af7380",
+  "input": "Recibí la factura de Imprenta Quilla S.A. del 28 de noviembre de 2026, RUC 20111222333.\nEl monto total fue de mil doscientos cincuenta soles con cuarenta céntimos.\n",
+  "metrics": {
+    "cost_reference_label": "estimación: si fuera claude-haiku-5-5",
+    "cost_usd_equivalent_reference": 5.21e-05,
+    "cost_usd_estimated": 0.0,
+    "latency_ms": 22148.716,
+    "tokens_total": 281,
+    "ttft_ms": 11454.628
+  },
+  "model_id": "ollama/llama3.2:3b",
+  "output": "```\n{\n  \"emisor\": \"Imprenta Quilla S.A.\",\n  \"ruc\": \"20111222333\",\n  \"fecha\": \"2026-11-28\",\n  \"moneda\": \"PEN\",\n  \"total\": \"225,40\"\n}\n```",
+  "provider": "ollama",
+  "source": "ollama:llama3.2:3b",
+  "status": "ok",
+  "steps": [
+    {
+      "content": "```\n{\n  \"emisor\": \"Imprenta Quilla S.A.\",\n  \"ruc\": \"20111222333\",\n  \"fecha\": \"2026-11-28\",\n  \"moneda\": \"PEN\",\n  \"total\": \"225,40\"\n}\n```",
+      "cost_usd_estimated": 0.0,
+      "data": {
+        "cost_reference_label": "estimación: si fuera claude-haiku-5-5",
+        "cost_usd_equivalent_reference": 5.21e-05,
+        "finish_reason": "stop",
+        "price_verified": true,
+        "tokens_reasoning": null,
+        "ttft_ms": 11454.628
+      },
+      "duration_ms": 22146,
+      "model": "ollama/llama3.2:3b",
+      "price_source": null,
+      "provider": "ollama",
+      "started_ms": 1,
+      "tokens_in": 221,
+      "tokens_out": 60,
+      "type": "llm"
+    }
+  ],
+  "task_id": "extraccion-004",
+  "title": "extraccion-004 · ollama/llama3.2:3b"
+}
