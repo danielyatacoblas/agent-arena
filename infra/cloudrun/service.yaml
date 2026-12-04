@@ -1,0 +1,33 @@
+# TEMPLATE, NOT APPLIED. Cloud Run service for the public demo in replay mode ($0 model cost).
+# Live mode stays off: ARENA_MODE=replay and no provider credentials are mounted.
+# Deploy only after the owner approves a budget:
+#   gcloud run services replace infra/cloudrun/service.yaml --region <REGION>
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: agent-arena
+  annotations:
+    run.googleapis.com/ingress: all
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/minScale: "0"   # scale to zero when idle
+        autoscaling.knative.dev/maxScale: "1"   # hard cap on instances
+    spec:
+      containerConcurrency: 20
+      timeoutSeconds: 120
+      serviceAccountName: agent-arena-demo@<PROJECT_ID>.iam.gserviceaccount.com  # no roles needed in replay
+      containers:
+        - image: <REGION>-docker.pkg.dev/<PROJECT_ID>/agent-arena/agent-arena:0.1.0
+          ports:
+            - containerPort: 8080
+          env:
+            - name: ARENA_MODE
+              value: replay
+            - name: ARENA_KILL
+              value: "1"   # forces replay even if live is enabled by mistake
+          resources:
+            limits:
+              cpu: "1"
+              memory: 512Mi
