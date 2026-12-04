@@ -339,6 +339,15 @@ gitGraph
   checkout staging
   merge develop
   checkout main
+  merge staging
+  checkout develop
+  branch docs/local-demo-docker
+  commit id: "Docker demo notes"
+  checkout develop
+  merge docs/local-demo-docker
+  checkout staging
+  merge develop
+  checkout main
   merge staging tag: "v0.1.0"
 ```
 
