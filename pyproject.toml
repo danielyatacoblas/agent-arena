@@ -1,0 +1,62 @@
+[project]
+name = "agent-arena"
+version = "0.1.0"
+description = "Laboratorio local para comparar agentes en Claude, Gemini y DeepSeek con trazas, evals y costos."
+readme = "README.md"
+authors = [
+    { name = "danielyatacoblas" }
+]
+requires-python = ">=3.12"
+license = "Apache-2.0"
+dependencies = [
+    "anthropic>=2.17.0",
+    "fastapi>=0.165.1",
+    "google-auth>=2.63.3",
+    "google-genai>=3.7.0",
+    "httpx>=0.29.0",
+    "jinja2>=3.1.6",
+    "pydantic>=2.14.4",
+    "pyyaml>=6.0.4",
+    "uvicorn>=0.55.0",
+]
+
+[project.scripts]
+arena = "arena.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "arena"
+
+[dependency-groups]
+dev = [
+    "playwright>=1.65.3",
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.6",
+    "types-pyyaml>=6.0.12.20261122",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "ASYNC", "PT"]
+
+[tool.pyright]
+include = ["src", "tests"]
+pythonVersion = "3.12"
+typeCheckingMode = "standard"
+strict = ["src"]

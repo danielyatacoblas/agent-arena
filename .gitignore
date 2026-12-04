@@ -1,0 +1,20 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+dist/
+# trazas locales y bases de datos
+runs/
+*.db
+# secretos: nunca en el repo
+.env
+.env.*
+!.env.example
+*.pem
+*credentials*.json
+service-account*.json
+
+# demo: intermedios locales (el export sí se versiona)
+demo/work/
