@@ -1,0 +1,21 @@
+{
+  "agreement_rate": null,
+  "eval_id": "310c5fbdc9e6",
+  "judge_models": [
+    "ollama/llama3.2:3b",
+    "ollama/qwen3:4b?think=false"
+  ],
+  "kappa": null,
+  "kappa_ci": null,
+  "length_correlation": 0.9486832980505138,
+  "n_labels": 0,
+  "n_pairs": 0,
+  "notes": [
+    "posible sesgo de longitud (Spearman 0.95)",
+    "faltan etiquetas humanas: corre `arena label` (a ciegas) antes de confiar en el juez"
+  ],
+  "positional_inconsistency_rate": null,
+  "reliable": null,
+  "self_preference_delta": null,
+  "status": "pending_labels"
+}

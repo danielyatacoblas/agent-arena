@@ -1,0 +1,44 @@
+{
+  "candidate_id": "ollama/deepseek-r1:8b",
+  "config_label": null,
+  "eval_id": "310c5fbdc9e6",
+  "id": "6ce965843528",
+  "input": "¿Cuántos libros puedo llevarme prestados de la biblioteca y por cuánto tiempo?",
+  "metrics": {
+    "cost_reference_label": "estimación: si fuera claude-haiku-5-5",
+    "cost_usd_equivalent_reference": 0.0001679,
+    "cost_usd_estimated": 0.0,
+    "latency_ms": 130806.501,
+    "tokens_total": 595,
+    "ttft_ms": 116602.618
+  },
+  "model_id": "ollama/deepseek-r1:8b",
+  "output": "\nPuedes llevar hasta [biblioteca-municipal#3] tres libros. El préstamo tiene una vigencia de [biblioteca-municipal#3] catorce días.",
+  "provider": "ollama",
+  "source": "ollama:deepseek-r1:8b",
+  "status": "ok",
+  "steps": [
+    {
+      "content": "\nPuedes llevar hasta [biblioteca-municipal#3] tres libros. El préstamo tiene una vigencia de [biblioteca-municipal#3] catorce días.",
+      "cost_usd_estimated": 0.0,
+      "data": {
+        "cost_reference_label": "estimación: si fuera claude-haiku-5-5",
+        "cost_usd_equivalent_reference": 0.0001679,
+        "finish_reason": "stop",
+        "price_verified": true,
+        "tokens_reasoning": null,
+        "ttft_ms": 116602.618
+      },
+      "duration_ms": 130795,
+      "model": "ollama/deepseek-r1:8b",
+      "price_source": null,
+      "provider": "ollama",
+      "started_ms": 0,
+      "tokens_in": 324,
+      "tokens_out": 271,
+      "type": "llm"
+    }
+  ],
+  "task_id": "rag-004",
+  "title": "rag-004 · ollama/deepseek-r1:8b"
+}

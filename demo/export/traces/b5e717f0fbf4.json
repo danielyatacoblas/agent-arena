@@ -1,0 +1,44 @@
+{
+  "candidate_id": "ollama/deepseek-r1:8b",
+  "config_label": null,
+  "eval_id": "310c5fbdc9e6",
+  "id": "b5e717f0fbf4",
+  "input": "Voy a abrir una librería de 80 m² de riesgo bajo. ¿Cuánto cuesta la licencia de funcionamiento?",
+  "metrics": {
+    "cost_reference_label": "estimación: si fuera claude-haiku-5-5",
+    "cost_usd_equivalent_reference": 0.0002873,
+    "cost_usd_estimated": 0.0,
+    "latency_ms": 185280.869,
+    "tokens_total": 889,
+    "ttft_ms": 171997.317
+  },
+  "model_id": "ollama/deepseek-r1:8b",
+  "output": "\nLa licencia de funcionamiento para tu librería de 80 m² de riesgo bajo tiene un costo de S/ 85 [licencia-funcionamiento#2].",
+  "provider": "ollama",
+  "source": "ollama:deepseek-r1:8b",
+  "status": "ok",
+  "steps": [
+    {
+      "content": "\nLa licencia de funcionamiento para tu librería de 80 m² de riesgo bajo tiene un costo de S/ 85 [licencia-funcionamiento#2].",
+      "cost_usd_estimated": 0.0,
+      "data": {
+        "cost_reference_label": "estimación: si fuera claude-haiku-5-5",
+        "cost_usd_equivalent_reference": 0.0002873,
+        "finish_reason": "stop",
+        "price_verified": true,
+        "tokens_reasoning": null,
+        "ttft_ms": 171997.317
+      },
+      "duration_ms": 185279,
+      "model": "ollama/deepseek-r1:8b",
+      "price_source": null,
+      "provider": "ollama",
+      "started_ms": 0,
+      "tokens_in": 393,
+      "tokens_out": 496,
+      "type": "llm"
+    }
+  ],
+  "task_id": "rag-002",
+  "title": "rag-002 · ollama/deepseek-r1:8b"
+}

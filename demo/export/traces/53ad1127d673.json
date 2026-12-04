@@ -1,0 +1,44 @@
+{
+  "candidate_id": "ollama/deepseek-r1:8b",
+  "config_label": null,
+  "eval_id": "310c5fbdc9e6",
+  "id": "53ad1127d673",
+  "input": "Enumera exactamente 3 consejos para ahorrar energía en casa, cada uno en una línea que empiece con un guion (-). No agregues nada más.",
+  "metrics": {
+    "cost_reference_label": "estimación: si fuera claude-haiku-5-5",
+    "cost_usd_equivalent_reference": 0.0001952,
+    "cost_usd_estimated": 0.0,
+    "latency_ms": 174612.702,
+    "tokens_total": 448,
+    "ttft_ms": 147219.548
+  },
+  "model_id": "ollama/deepseek-r1:8b",
+  "output": "\n- Evitar dejar electrodomésticos en modo espera o desconectarlos cuando no se utilicen.\n- Usar bombillas LED en lugar de las incandescentes para iluminación.\n- Usar un termostato inteligente para optimizar el consumo de calefacción y refrigeración.",
+  "provider": "ollama",
+  "source": "ollama:deepseek-r1:8b",
+  "status": "ok",
+  "steps": [
+    {
+      "content": "\n- Evitar dejar electrodomésticos en modo espera o desconectarlos cuando no se utilicen.\n- Usar bombillas LED en lugar de las incandescentes para iluminación.\n- Usar un termostato inteligente para optimizar el consumo de calefacción y refrigeración.",
+      "cost_usd_estimated": 0.0,
+      "data": {
+        "cost_reference_label": "estimación: si fuera claude-haiku-5-5",
+        "cost_usd_equivalent_reference": 0.0001952,
+        "finish_reason": "stop",
+        "price_verified": true,
+        "tokens_reasoning": null,
+        "ttft_ms": 147219.548
+      },
+      "duration_ms": 174521,
+      "model": "ollama/deepseek-r1:8b",
+      "price_source": null,
+      "provider": "ollama",
+      "started_ms": 3,
+      "tokens_in": 72,
+      "tokens_out": 376,
+      "type": "llm"
+    }
+  ],
+  "task_id": "instrucciones-002",
+  "title": "instrucciones-002 · ollama/deepseek-r1:8b"
+}
