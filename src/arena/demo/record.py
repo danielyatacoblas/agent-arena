@@ -25,7 +25,9 @@ from pathlib import Path
 DEFAULT_MODELS = ("ollama/deepseek-r1:8b", "ollama/qwen3:4b?think=false", "ollama/llama3.2:3b")
 DEFAULT_JUDGES = ("ollama/llama3.2:3b", "ollama/qwen3:4b?think=false")
 DEFAULT_ACE_MODEL = "ollama/qwen3:4b?think=false"
-DEFAULT_REFLECTOR = "ollama/qwen3:4b?think=false"
+# qwen3:4b con think=false sigue razonando en el texto y agota max_tokens antes del JSON;
+# llama3.2:3b devuelve el JSON directo.
+DEFAULT_REFLECTOR = "ollama/llama3.2:3b"
 
 CliMain = Callable[[Sequence[str]], int]
 
@@ -44,6 +46,7 @@ class RecordPlan:
     dev_limit: int = 3
     seed: int = 0
     concurrency: int = 1
+    from_step: int = 1
     steps_done: list[str] = field(default_factory=list[str])
 
     @property
@@ -185,11 +188,23 @@ def commands(plan: RecordPlan) -> list[tuple[str, list[str]]]:
     ]
 
 
+def _has_rules(playbook: Path) -> bool:
+    from arena.learn.playbook import load_playbook
+
+    return playbook.exists() and bool(load_playbook(playbook).rules)
+
+
 def run_plan(plan: RecordPlan, cli_main: CliMain, *, log: Callable[[str], None] = print) -> int:
     """Corre los pasos en orden. Se detiene en el primero que falle y dice cuál."""
     steps = commands(plan)
     plan.work.mkdir(parents=True, exist_ok=True)
+    if not 1 <= plan.from_step <= len(steps):
+        log(f"--from-step debe estar entre 1 y {len(steps)}")
+        return 2
     for index, (name, argv) in enumerate(steps, start=1):
+        if index < plan.from_step:
+            log(f"[{index}/{len(steps)}] {name}: omitido (--from-step {plan.from_step})")
+            continue
         log(f"[{index}/{len(steps)}] {name}: arena {' '.join(argv)}")
         started = time.monotonic()
         code = cli_main(argv)
@@ -198,5 +213,12 @@ def run_plan(plan: RecordPlan, cli_main: CliMain, *, log: Callable[[str], None] 
             log(f"Falló el paso '{name}'. Corrige y vuelve a correr; los pasos previos quedan en {plan.work}.")
             return code
         plan.steps_done.append(name)
+        if argv[:2] == ["ace", "reflect"] and not _has_rules(plan.playbook):
+            log(
+                f"El Reflector no propuso reglas en {plan.playbook}: el antes/después de ACE no tendría "
+                "qué medir. Prueba otro --reflector y repite con --from-step "
+                f"{index}."
+            )
+            return 3
     log(f"Demo lista en {plan.export}. Cassette para replay y verify: {plan.cassette}")
     return 0

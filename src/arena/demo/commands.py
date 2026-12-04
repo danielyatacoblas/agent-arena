@@ -68,6 +68,7 @@ def cmd_demo_record(args: argparse.Namespace, prices: PriceTable) -> int:
         dev_limit=args.dev_limit,
         seed=args.seed,
         concurrency=args.concurrency,
+        from_step=args.from_step,
     )
     if args.dry_run:
         for name, argv in commands(plan):
@@ -95,6 +96,7 @@ def add_record(demo_sub: SubParsers) -> None:
     rec.add_argument("--work", default="demo/work", help="evaluaciones intermedias y playbook")
     rec.add_argument("--cassette", default="cassettes/demo.json")
     rec.add_argument("--out", default=DEFAULT_OUT)
+    rec.add_argument("--from-step", type=int, default=1, help="retoma desde el paso N (los previos quedan en --work)")
     rec.add_argument("--dry-run", action="store_true", help="solo muestra los comandos")
     rec.set_defaults(func=cmd_demo_record)
 
