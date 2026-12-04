@@ -1,0 +1,98 @@
+# Tabla de precios de Agent Arena. USD por 1M de tokens.
+#
+# Reglas:
+# - Cada modelo lleva `source` (URL) y `checked` (fecha de consulta).
+# - `verified = false` = no se pudo confirmar en la fuente oficial del canal que usamos.
+#   El costo se calcula igual, pero la traza lo marca (price_verified = false).
+# - `cache_write` de Claude = 1.25x la entrada (TTL de 5 minutos, multiplicador del
+#   pricing oficial). El TTL de 1 hora cuesta 2x y no se usa por defecto.
+# - Si falta `cache_read`, los tokens leídos de caché se cobran a precio de entrada
+#   (pesimista) hasta confirmar el precio.
+# - `tiers`: si los tokens de prompt (entrada + caché) superan `above_prompt_tokens`,
+#   se usan esos precios. Los precios de caché del tramo se escalan en proporción
+#   a la entrada (cálculo propio).
+# - `periods`: precio que rige desde una fecha (`from`, AAAA-MM-DD, inclusive).
+# El costo se guarda en la traza al cerrar el paso: cambiar esta tabla no reescribe
+# corridas pasadas.
+
+[meta]
+currency = "USD"
+unit = "per_1m_tokens"
+checked = "2026-12-03"
+
+# --- Claude (API directa de Anthropic) ---------------------------------------
+
+[models."claude-haiku-5-5"]
+provider = "claude"
+input = 0.10
+output = 0.50
+cache_read = 0.01
+cache_write = 0.125
+source = "https://platform.claude.com/docs/en/about-claude/pricing"
+checked = "2026-12-03"
+verified = true
+tiers = [{ above_prompt_tokens = 100000, input = 0.50, output = 2.50 }]
+
+[models."claude-sonnet-5-5"]
+provider = "claude"
+input = 2.00
+output = 10.00
+cache_read = 0.10
+cache_write = 2.50
+source = "https://platform.claude.com/docs/en/about-claude/pricing"
+checked = "2026-12-03"
+verified = true
+
+[models."claude-opus-5-5"]
+provider = "claude"
+input = 4.00
+output = 20.00
+cache_read = 0.20
+cache_write = 5.00
+source = "https://platform.claude.com/docs/en/about-claude/pricing"
+checked = "2026-12-03"
+verified = true
+
+# --- Gemini en Vertex AI --------------------------------------------------------
+# Precio de la Gemini API (AI Studio) usado como proxy: la tabla oficial de Vertex
+# no se pudo leer el 2026-12-03. Confirmar antes de publicar un leaderboard.
+# Los tokens de razonamiento de Gemini se cobran como salida.
+
+[models."gemini-3.5-flash-lite"]
+provider = "gemini"
+input = 0.30
+output = 2.50
+source = "https://aistudio.google.com/docs/pricing"
+checked = "2026-12-03"
+verified = false
+notes = "Proxy Gemini API. Precio en Vertex y de caché sin verificar."
+
+[models."gemini-3.8-flash"]
+provider = "gemini"
+input = 0.75
+output = 3.75
+source = "https://aistudio.google.com/docs/pricing"
+checked = "2026-12-03"
+verified = false
+notes = "Precio promocional hasta 2026-12-31. Proxy Gemini API; Vertex sin verificar."
+periods = [{ from = "2027-01-01", input = 1.50, output = 7.50 }]
+
+[models."gemini-3.1-pro-preview"]
+provider = "gemini"
+input = 2.00
+output = 12.00
+source = "https://aistudio.google.com/docs/pricing"
+checked = "2026-12-03"
+verified = false
+notes = "Precio para prompts <= 200K tokens; el tramo superior no está cargado. Vertex sin verificar."
+
+# --- DeepSeek en Vertex AI MaaS (nunca la API hospedada de DeepSeek) -----------
+
+[models."deepseek-v4.1-flash-maas"]
+provider = "deepseek-vertex"
+input = 0.30
+output = 1.20
+source = "https://www.getmaxim.ai/bifrost/llm-cost-calculator/provider/vertex_ai/model/deepseek-v4.1-flash-maas"
+checked = "2026-12-03"
+verified = false
+notes = "Precio de un agregador de terceros; Google no lo publica en la página del modelo. Región global."
