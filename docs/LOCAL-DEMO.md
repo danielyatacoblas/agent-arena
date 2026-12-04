@@ -48,6 +48,10 @@ Con `ARENA_REPLAY_SPEED=40` en el entorno, el replay va 40 veces más rápido (a
 | `make record` | Regraba la demo completa con Ollama (`arena demo record`, varias horas en CPU) |
 | `make video` | Regenera `docs/media/demo.{mp4,gif}` y las capturas con Playwright |
 
+`make demo-docker` necesita el daemon de Docker en marcha (en Windows, Docker Desktop abierto; si
+no, falla con `failed to connect to the docker API`). La primera vez descarga `python:3.12-slim` y
+`uv`; la imagen pesa unos 470 MB. Abre <http://127.0.0.1:8000> igual que `make demo`.
+
 ## Detener y limpiar
 
 - `Ctrl+C` detiene la UI (`make demo` o `make demo-ollama`).
