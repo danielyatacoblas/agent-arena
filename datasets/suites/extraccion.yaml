@@ -1,0 +1,610 @@
+# Suite de extracción: texto en español (facturas, correos, formularios, direcciones,
+# pedidos) a JSON. Los checks validan el esquema y comparan campos con "expected":
+# field_equals sin "value" toma el valor esperado de "expected" en la misma ruta.
+# Todos los datos son ficticios.
+suite: extraccion
+tasks:
+  # --- facturas ----------------------------------------------------------------
+  - id: extraccion-001
+    split: dev
+    tags: [dificultad:facil, tipo:factura]
+    system: &sis_factura |
+      Eres un extractor de datos. Devuelve solo un objeto JSON válido, sin texto adicional y sin
+      bloques de código, con exactamente estos campos:
+      - emisor: razón social de quien emite el comprobante.
+      - ruc: RUC del emisor, 11 dígitos, como string.
+      - fecha: fecha de emisión en formato AAAA-MM-DD.
+      - moneda: "PEN" si es en soles, "USD" si es en dólares.
+      - total: importe total con impuestos, como número sin símbolo ni separadores de miles.
+      Si un dato no aparece en el texto, usa null.
+    prompt: |
+      FACTURA ELECTRÓNICA F001-000231
+      Emisor: Distribuidora Los Andes S.A.C. - RUC 20512345671
+      Fecha de emisión: 15/11/2026
+      Cliente: Panadería Mistura E.I.R.L.
+      Op. gravada: S/ 1,000.00   IGV (18%): S/ 180.00
+      Importe total: S/ 1,180.00
+    expected: {emisor: Distribuidora Los Andes S.A.C., ruc: "20512345671", fecha: "2026-11-15", moneda: PEN, total: 1180.0}
+    checks:
+      - &esq_factura
+        type: json_schema
+        params:
+          schema:
+            type: object
+            required: [emisor, ruc, fecha, moneda, total]
+            additionalProperties: false
+            properties:
+              emisor: {type: string}
+              ruc: {type: string}
+              fecha: {type: string}
+              moneda: {type: string, enum: [PEN, USD]}
+              total: {type: number}
+      - {type: field_equals, name: emisor, params: {path: emisor, normalize: true}}
+      - {type: field_equals, name: ruc, params: {path: ruc}}
+      - {type: field_equals, name: fecha, params: {path: fecha}}
+      - {type: field_equals, name: total, params: {path: total}}
+
+  - id: extraccion-002
+    split: test
+    tags: [dificultad:facil, tipo:factura]
+    system: *sis_factura
+    prompt: 'Boleta de venta B002-1187 | Ferretería El Tornillo SRL | RUC 20601122334 | Emitida el 02/12/2026 | Total a pagar: S/ 89.50'
+    expected: {emisor: Ferretería El Tornillo SRL, ruc: "20601122334", fecha: "2026-12-02", moneda: PEN, total: 89.5}
+    checks:
+      - *esq_factura
+      - {type: field_equals, name: emisor, params: {path: emisor, normalize: true}}
+      - {type: field_equals, name: fecha, params: {path: fecha}}
+      - {type: field_equals, name: moneda, params: {path: moneda}}
+      - {type: field_equals, name: total, params: {path: total}}
+
+  - id: extraccion-003
+    split: dev
+    tags: [dificultad:media, tipo:factura]
+    system: *sis_factura
+    prompt: |
+      Comprobante: Factura E001-77. Servicios de nube prestados por Nimbo Cloud Perú S.A.C.
+      (RUC 20587654321) a favor de Estudio Nazca. Fecha: 3 de octubre de 2026.
+      Subtotal US$ 2,500.00; IGV US$ 450.00; Total US$ 2,950.00.
+    expected: {emisor: Nimbo Cloud Perú S.A.C., ruc: "20587654321", fecha: "2026-10-03", moneda: USD, total: 2950.0}
+    checks:
+      - *esq_factura
+      - {type: field_equals, name: ruc, params: {path: ruc}}
+      - {type: field_equals, name: fecha, params: {path: fecha}}
+      - {type: field_equals, name: moneda, params: {path: moneda}}
+      - {type: field_equals, name: total, params: {path: total}}
+
+  - id: extraccion-004
+    split: test
+    tags: [dificultad:media, tipo:factura]
+    system: *sis_factura
+    prompt: |
+      Recibí la factura de Imprenta Quilla S.A. del 28 de noviembre de 2026, RUC 20111222333.
+      El monto total fue de mil doscientos cincuenta soles con cuarenta céntimos.
+    expected: {emisor: Imprenta Quilla S.A., ruc: "20111222333", fecha: "2026-11-28", moneda: PEN, total: 1250.4}
+    checks:
+      - *esq_factura
+      - {type: field_equals, name: emisor, params: {path: emisor, normalize: true}}
+      - {type: field_equals, name: fecha, params: {path: fecha}}
+      - {type: field_equals, name: moneda, params: {path: moneda}}
+      - {type: field_equals, name: total, params: {path: total}}
+
+  - id: extraccion-005
+    split: dev
+    tags: [dificultad:dificil, tipo:factura]
+    system: *sis_factura
+    prompt: |
+      Factura F010-5521 emitida por Agroexport Pampa S.A.C., RUC 20499887766, con fecha 2026-09-30.
+      Detalle: 40 cajas de palta Hass.
+      Subtotal: S/ 3,400.00
+      Descuento por volumen: -S/ 200.00
+      IGV: S/ 576.00
+      TOTAL: S/ 3,776.00
+      Nota: la factura anterior F010-5498 por S/ 2,100.00 del 2026-09-12 sigue pendiente de pago.
+    expected: {emisor: Agroexport Pampa S.A.C., ruc: "20499887766", fecha: "2026-09-30", moneda: PEN, total: 3776.0}
+    checks:
+      - *esq_factura
+      - {type: field_equals, name: ruc, params: {path: ruc}}
+      - {type: field_equals, name: fecha, params: {path: fecha}}
+      - {type: field_equals, name: total, params: {path: total}}
+
+  - id: extraccion-006
+    split: test
+    tags: [dificultad:dificil, tipo:factura]
+    system: *sis_factura
+    prompt: |
+      Hola Marta: te reenvío la factura que nos mandó el proveedor. La emitió Servicios Gráficos
+      Ayni S.A.C. (RUC 20678901234) a nombre de nuestra empresa, Comercial Brisa S.A.
+      (RUC 20111111118), el 7 de diciembre de 2026. Son US$ 640 en total, IGV incluido.
+      Saludos, Raúl.
+    expected: {emisor: Servicios Gráficos Ayni S.A.C., ruc: "20678901234", fecha: "2026-12-07", moneda: USD, total: 640}
+    checks:
+      - *esq_factura
+      - {type: field_equals, name: emisor, params: {path: emisor, normalize: true}}
+      - {type: field_equals, name: ruc, params: {path: ruc}}
+      - {type: field_equals, name: moneda, params: {path: moneda}}
+      - {type: field_equals, name: total, params: {path: total}}
+
+  # --- correos -----------------------------------------------------------------
+  - id: extraccion-007
+    split: dev
+    tags: [dificultad:facil, tipo:correo]
+    system: &sis_correo |
+      Eres un extractor de datos. Devuelve solo un objeto JSON válido, sin texto adicional y sin
+      bloques de código, con exactamente estos campos:
+      - remitente: correo electrónico de quien escribe el mensaje más reciente.
+      - tipo: intención principal del mensaje más reciente; uno de "confirmar", "reprogramar",
+        "cancelar" o "solicitar_informacion".
+      - fecha: fecha de la reunión o cita de la que trata el correo, en AAAA-MM-DD; si se
+        reprograma, la nueva fecha propuesta. null si no hay.
+      - hora: hora de esa reunión en formato 24 h HH:MM, o null.
+    prompt: |
+      De: lucia.paredes@correo.pe
+      Asunto: Confirmo reunión
+
+      Hola, confirmo mi asistencia a la reunión del 10 de diciembre de 2026 a las 15:00.
+      Saludos, Lucía.
+    expected: {remitente: lucia.paredes@correo.pe, tipo: confirmar, fecha: "2026-12-10", hora: "15:00"}
+    checks:
+      - &esq_correo
+        type: json_schema
+        params:
+          schema:
+            type: object
+            required: [remitente, tipo, fecha, hora]
+            additionalProperties: false
+            properties:
+              remitente: {type: string}
+              tipo: {type: string, enum: [confirmar, reprogramar, cancelar, solicitar_informacion]}
+              fecha: {type: [string, "null"]}
+              hora: {type: [string, "null"]}
+      - {type: field_equals, name: remitente, params: {path: remitente, normalize: true}}
+      - {type: field_equals, name: tipo, params: {path: tipo}}
+      - {type: field_equals, name: fecha, params: {path: fecha}}
+      - {type: field_equals, name: hora, params: {path: hora}}
+
+  - id: extraccion-008
+    split: test
+    tags: [dificultad:facil, tipo:correo]
+    system: *sis_correo
+    prompt: |
+      De: compras@ferreteriasol.pe
+      Asunto: Cancelación de visita
+
+      Buenos días, lamentamos informar que cancelamos la visita técnica programada para el
+      2026-12-05 a las 9:30.
+    expected: {remitente: compras@ferreteriasol.pe, tipo: cancelar, fecha: "2026-12-05", hora: "09:30"}
+    checks:
+      - *esq_correo
+      - {type: field_equals, name: tipo, params: {path: tipo}}
+      - {type: field_equals, name: fecha, params: {path: fecha}}
+      - {type: field_equals, name: hora, params: {path: hora}}
+
+  - id: extraccion-009
+    split: dev
+    tags: [dificultad:media, tipo:correo]
+    system: *sis_correo
+    prompt: |
+      De: Jorge Salas <jsalas@altamar.com.pe>
+      Asunto: Cambio de fecha
+
+      Estimados, no podré llegar a la cita del jueves 17 de diciembre de 2026 a las 10 a. m.
+      ¿Podemos moverla al viernes 18 a la misma hora?
+    expected: {remitente: jsalas@altamar.com.pe, tipo: reprogramar, fecha: "2026-12-18", hora: "10:00"}
+    checks:
+      - *esq_correo
+      - {type: field_equals, name: remitente, params: {path: remitente, normalize: true}}
+      - {type: field_equals, name: tipo, params: {path: tipo}}
+      - {type: field_equals, name: fecha, params: {path: fecha}}
+      - {type: field_equals, name: hora, params: {path: hora}}
+
+  - id: extraccion-010
+    split: test
+    tags: [dificultad:media, tipo:correo]
+    system: *sis_correo
+    prompt: |
+      De: info@colegiopachacutec.edu.pe
+      Asunto: Consulta
+
+      Buenas tardes, quisiéramos saber qué requisitos piden para la licencia de una feria escolar
+      y cuánto cuesta. Gracias.
+    expected: {remitente: info@colegiopachacutec.edu.pe, tipo: solicitar_informacion, fecha: null, hora: null}
+    checks:
+      - *esq_correo
+      - {type: field_equals, name: tipo, params: {path: tipo}}
+      - {type: field_equals, name: fecha, params: {path: fecha}}
+      - {type: field_equals, name: hora, params: {path: hora}}
+
+  - id: extraccion-011
+    split: dev
+    tags: [dificultad:dificil, tipo:correo]
+    system: *sis_correo
+    prompt: |
+      Enviado: martes, 1 de diciembre de 2026
+      De: rosa.quispe@valleclaro.gob.pe
+      Asunto: Re: Taller
+
+      Hola equipo, perfecto, nos vemos entonces el próximo viernes a las 4 de la tarde en la sala 2.
+      Rosa
+    expected: {remitente: rosa.quispe@valleclaro.gob.pe, tipo: confirmar, fecha: "2026-12-04", hora: "16:00"}
+    checks:
+      - *esq_correo
+      - {type: field_equals, name: tipo, params: {path: tipo}}
+      - {type: field_equals, name: fecha, params: {path: fecha}}
+      - {type: field_equals, name: hora, params: {path: hora}}
+
+  - id: extraccion-012
+    split: test
+    tags: [dificultad:dificil, tipo:correo]
+    system: *sis_correo
+    prompt: |
+      De: pgil@nazca.studio
+      Asunto: RE: RE: Revisión de planos
+
+      Mejor dejémoslo ahí: cancelamos la revisión, ya no hace falta.
+
+      -----Mensaje original-----
+      De: soporte@ingeniuz.pe
+      Enviado: 2 de diciembre de 2026
+      Te confirmo la revisión de planos el 9 de diciembre de 2026 a las 11:00.
+    expected: {remitente: pgil@nazca.studio, tipo: cancelar, fecha: "2026-12-09", hora: "11:00"}
+    checks:
+      - *esq_correo
+      - {type: field_equals, name: remitente, params: {path: remitente, normalize: true}}
+      - {type: field_equals, name: tipo, params: {path: tipo}}
+      - {type: field_equals, name: fecha, params: {path: fecha}}
+
+  # --- formularios -------------------------------------------------------------
+  - id: extraccion-013
+    split: dev
+    tags: [dificultad:facil, tipo:formulario]
+    system: &sis_form |
+      Eres un extractor de datos. Devuelve solo un objeto JSON válido, sin texto adicional y sin
+      bloques de código, con exactamente estos campos:
+      - nombre: nombre completo, sin tratamientos como "Sr." o "Sra.".
+      - dni: 8 dígitos, como string.
+      - telefono: celular de contacto, solo los 9 dígitos, sin prefijo de país ni espacios.
+      - correo: correo electrónico en minúsculas, o null.
+      - edad: edad en años como entero, o null.
+      Si un dato no aparece en el texto, usa null.
+    prompt: |
+      Nombre: Ana Ruiz Campos
+      DNI: 45678912
+      Celular: 987 654 321
+      Correo: ana.ruiz@mail.pe
+      Edad: 34
+    expected: {nombre: Ana Ruiz Campos, dni: "45678912", telefono: "987654321", correo: ana.ruiz@mail.pe, edad: 34}
+    checks:
+      - &esq_form
+        type: json_schema
+        params:
+          schema:
+            type: object
+            required: [nombre, dni, telefono, correo, edad]
+            additionalProperties: false
+            properties:
+              nombre: {type: string}
+              dni: {type: string}
+              telefono: {type: [string, "null"]}
+              correo: {type: [string, "null"]}
+              edad: {type: [integer, "null"]}
+      - {type: field_equals, name: dni, params: {path: dni}}
+      - {type: field_equals, name: telefono, params: {path: telefono}}
+      - {type: field_equals, name: edad, params: {path: edad}}
+
+  - id: extraccion-014
+    split: test
+    tags: [dificultad:facil, tipo:formulario]
+    system: *sis_form
+    prompt: 'Nombres y apellidos: Carlos Huamán Torres | Documento: DNI 07123456 | Teléfono: 912-345-678 | Edad: 58 años | Correo electrónico: no tiene'
+    expected: {nombre: Carlos Huamán Torres, dni: "07123456", telefono: "912345678", correo: null, edad: 58}
+    checks:
+      - *esq_form
+      - {type: field_equals, name: nombre, params: {path: nombre, normalize: true}}
+      - {type: field_equals, name: dni, params: {path: dni}}
+      - {type: field_equals, name: telefono, params: {path: telefono}}
+      - {type: field_equals, name: correo, params: {path: correo}}
+
+  - id: extraccion-015
+    split: dev
+    tags: [dificultad:media, tipo:formulario]
+    system: *sis_form
+    prompt: |
+      Buenas, soy María Elena Luna Rojas, mi DNI es 41234567. Pueden llamarme al +51 999 888 777
+      o escribirme a melena.luna@correo.com. Tengo 29 años.
+    expected: {nombre: María Elena Luna Rojas, dni: "41234567", telefono: "999888777", correo: melena.luna@correo.com, edad: 29}
+    checks:
+      - *esq_form
+      - {type: field_equals, name: nombre, params: {path: nombre, normalize: true}}
+      - {type: field_equals, name: telefono, params: {path: telefono}}
+      - {type: field_equals, name: correo, params: {path: correo}}
+      - {type: field_equals, name: edad, params: {path: edad}}
+
+  - id: extraccion-016
+    split: test
+    tags: [dificultad:media, tipo:formulario]
+    system: *sis_form
+    prompt: 'Formulario web: nombre=Luis Alberto Gil Paz; documento=DNI-70011223; tel=(01) 555-0199 / móvil 934 567 890; email=LUIS.GIL@EMPRESA.PE; edad=41'
+    expected: {nombre: Luis Alberto Gil Paz, dni: "70011223", telefono: "934567890", correo: luis.gil@empresa.pe, edad: 41}
+    checks:
+      - *esq_form
+      - {type: field_equals, name: dni, params: {path: dni}}
+      - {type: field_equals, name: telefono, params: {path: telefono}}
+      - {type: field_equals, name: correo, params: {path: correo}}
+      - {type: field_equals, name: edad, params: {path: edad}}
+
+  - id: extraccion-017
+    split: dev
+    tags: [dificultad:dificil, tipo:formulario]
+    system: *sis_form
+    prompt: |
+      Inscripción CIAM. Fecha de inscripción: 2026-12-01.
+      Datos del participante: Sr. Teodoro Quispe Mamani, D.N.I. N° 06543210, nacido el 3 de marzo
+      de 1955. Contacto: su hija Rosa, cel. 965 432 109. No tiene correo.
+    expected: {nombre: Teodoro Quispe Mamani, dni: "06543210", telefono: "965432109", correo: null, edad: 71}
+    checks:
+      - *esq_form
+      - {type: field_equals, name: nombre, params: {path: nombre, normalize: true}}
+      - {type: field_equals, name: dni, params: {path: dni}}
+      - {type: field_equals, name: correo, params: {path: correo}}
+      - {type: field_equals, name: edad, params: {path: edad}}
+
+  - id: extraccion-018
+    split: test
+    tags: [dificultad:dificil, tipo:formulario]
+    system: *sis_form
+    prompt: |
+      Extrae los datos del titular de la solicitud; para el contacto usa los datos disponibles.
+
+      Solicitud de carné de biblioteca. Titular (menor de edad): Valentina Torres Ríos, DNI 78901234,
+      12 años. Apoderado: Miguel Torres Vega, DNI 40987654, celular 976 111 222, correo
+      mtorres@correo.pe. Los datos de contacto son los del apoderado.
+    expected: {nombre: Valentina Torres Ríos, dni: "78901234", telefono: "976111222", correo: mtorres@correo.pe, edad: 12}
+    checks:
+      - *esq_form
+      - {type: field_equals, name: nombre, params: {path: nombre, normalize: true}}
+      - {type: field_equals, name: dni, params: {path: dni}}
+      - {type: field_equals, name: telefono, params: {path: telefono}}
+      - {type: field_equals, name: edad, params: {path: edad}}
+
+  # --- direcciones -------------------------------------------------------------
+  - id: extraccion-019
+    split: dev
+    tags: [dificultad:facil, tipo:direccion]
+    system: &sis_dir |
+      Eres un extractor de datos. Devuelve solo un objeto JSON válido, sin texto adicional y sin
+      bloques de código, con exactamente estos campos:
+      - via: tipo de vía; uno de "avenida", "calle", "jiron" o "pasaje".
+      - nombre_via: nombre de la vía sin el tipo (por ejemplo "Los Sauces").
+      - numero: número de la puerta como string, sin separadores de miles, sin departamento ni
+        interior; null si no tiene número.
+      - distrito: distrito, sin la palabra "distrito".
+      - ciudad: ciudad.
+      - referencia: referencia para llegar, o null.
+    prompt: Av. Los Sauces 450, Valle Claro, Lima
+    expected: {via: avenida, nombre_via: Los Sauces, numero: "450", distrito: Valle Claro, ciudad: Lima, referencia: null}
+    checks:
+      - &esq_dir
+        type: json_schema
+        params:
+          schema:
+            type: object
+            required: [via, nombre_via, numero, distrito, ciudad, referencia]
+            additionalProperties: false
+            properties:
+              via: {type: string, enum: [avenida, calle, jiron, pasaje]}
+              nombre_via: {type: string}
+              numero: {type: [string, "null"]}
+              distrito: {type: string}
+              ciudad: {type: string}
+              referencia: {type: [string, "null"]}
+      - {type: field_equals, name: via, params: {path: via}}
+      - {type: field_equals, name: nombre_via, params: {path: nombre_via, normalize: true}}
+      - {type: field_equals, name: numero, params: {path: numero}}
+      - {type: field_equals, name: distrito, params: {path: distrito, normalize: true}}
+
+  - id: extraccion-020
+    split: test
+    tags: [dificultad:facil, tipo:direccion]
+    system: *sis_dir
+    prompt: 'Jr. Las Retamas 210, distrito de Valle Claro, Lima. Referencia: frente al parque Mirador.'
+    expected: {via: jiron, nombre_via: Las Retamas, numero: "210", distrito: Valle Claro, ciudad: Lima, referencia: frente al parque Mirador}
+    checks:
+      - *esq_dir
+      - {type: field_equals, name: via, params: {path: via}}
+      - {type: field_equals, name: nombre_via, params: {path: nombre_via, normalize: true}}
+      - {type: field_equals, name: numero, params: {path: numero}}
+      - {type: field_equals, name: ciudad, params: {path: ciudad, normalize: true}}
+
+  - id: extraccion-021
+    split: dev
+    tags: [dificultad:media, tipo:direccion]
+    system: *sis_dir
+    prompt: Envíen el pedido a calle Los Fresnos número 1250, dpto. 302, en Miraflores, Arequipa; queda a media cuadra del mercado.
+    expected: {via: calle, nombre_via: Los Fresnos, numero: "1250", distrito: Miraflores, ciudad: Arequipa, referencia: a media cuadra del mercado}
+    checks:
+      - *esq_dir
+      - {type: field_equals, name: via, params: {path: via}}
+      - {type: field_equals, name: numero, params: {path: numero}}
+      - {type: field_equals, name: distrito, params: {path: distrito, normalize: true}}
+      - {type: field_equals, name: ciudad, params: {path: ciudad, normalize: true}}
+
+  - id: extraccion-022
+    split: test
+    tags: [dificultad:media, tipo:direccion]
+    system: *sis_dir
+    prompt: Psje. San Martín s/n, Cercado, Trujillo (al costado de la posta médica)
+    expected: {via: pasaje, nombre_via: San Martín, numero: null, distrito: Cercado, ciudad: Trujillo, referencia: al costado de la posta médica}
+    checks:
+      - *esq_dir
+      - {type: field_equals, name: via, params: {path: via}}
+      - {type: field_equals, name: nombre_via, params: {path: nombre_via, normalize: true}}
+      - {type: field_equals, name: numero, params: {path: numero}}
+      - {type: field_equals, name: ciudad, params: {path: ciudad, normalize: true}}
+
+  - id: extraccion-023
+    split: dev
+    tags: [dificultad:dificil, tipo:direccion]
+    system: *sis_dir
+    prompt: AV. GRAU NRO 1,020 INT. B - DIST. LA VICTORIA - CHICLAYO
+    expected: {via: avenida, nombre_via: Grau, numero: "1020", distrito: La Victoria, ciudad: Chiclayo, referencia: null}
+    checks:
+      - *esq_dir
+      - {type: field_equals, name: nombre_via, params: {path: nombre_via, normalize: true}}
+      - {type: field_equals, name: numero, params: {path: numero}}
+      - {type: field_equals, name: distrito, params: {path: distrito, normalize: true}}
+      - {type: field_equals, name: ciudad, params: {path: ciudad, normalize: true}}
+
+  - id: extraccion-024
+    split: test
+    tags: [dificultad:dificil, tipo:direccion]
+    system: *sis_dir
+    prompt: |
+      Extrae solo la dirección de entrega.
+
+      Facturar a: Av. Arequipa 3500, San Isidro, Lima.
+      Entregar en: calle Ucayali 158, distrito de Punchana, Iquitos. Tocar el timbre del segundo piso.
+    expected: {via: calle, nombre_via: Ucayali, numero: "158", distrito: Punchana, ciudad: Iquitos, referencia: Tocar el timbre del segundo piso}
+    checks:
+      - *esq_dir
+      - {type: field_equals, name: nombre_via, params: {path: nombre_via, normalize: true}}
+      - {type: field_equals, name: numero, params: {path: numero}}
+      - {type: field_equals, name: distrito, params: {path: distrito, normalize: true}}
+      - {type: field_equals, name: ciudad, params: {path: ciudad, normalize: true}}
+
+  # --- pedidos y fechas --------------------------------------------------------
+  - id: extraccion-025
+    split: dev
+    tags: [dificultad:facil, tipo:pedido]
+    system: &sis_pedido |
+      Eres un extractor de datos. Devuelve solo un objeto JSON válido, sin texto adicional y sin
+      bloques de código, con exactamente estos campos:
+      - cliente: nombre del cliente.
+      - fecha_entrega: fecha de entrega en formato AAAA-MM-DD.
+      - items: lista de objetos {"producto": string, "cantidad": entero}, en el orden del texto,
+        con el nombre del producto tal como aparece (sin la cantidad).
+      - total_unidades: suma de las cantidades, como entero.
+    prompt: 'Pedido de Librería Inti para el 2026-12-20: 5 Teclado Quipu y 2 Monitor Cumbre 27.'
+    expected:
+      cliente: Librería Inti
+      fecha_entrega: "2026-12-20"
+      items: [{producto: Teclado Quipu, cantidad: 5}, {producto: Monitor Cumbre 27, cantidad: 2}]
+      total_unidades: 7
+    checks:
+      - &esq_pedido
+        type: json_schema
+        params:
+          schema:
+            type: object
+            required: [cliente, fecha_entrega, items, total_unidades]
+            additionalProperties: false
+            properties:
+              cliente: {type: string}
+              fecha_entrega: {type: string}
+              items:
+                type: array
+                minItems: 1
+                items:
+                  type: object
+                  required: [producto, cantidad]
+                  additionalProperties: false
+                  properties:
+                    producto: {type: string}
+                    cantidad: {type: integer}
+              total_unidades: {type: integer}
+      - {type: field_equals, name: fecha, params: {path: fecha_entrega}}
+      - {type: field_equals, name: items, params: {path: items, normalize: true}}
+      - {type: field_equals, name: total, params: {path: total_unidades}}
+
+  - id: extraccion-026
+    split: test
+    tags: [dificultad:facil, tipo:pedido]
+    system: *sis_pedido
+    prompt: 'Cliente: Cowork Andes. Entrega: 18/12/2026. Productos: Silla ergonómica Puna x 3.'
+    expected:
+      cliente: Cowork Andes
+      fecha_entrega: "2026-12-18"
+      items: [{producto: Silla ergonómica Puna, cantidad: 3}]
+      total_unidades: 3
+    checks:
+      - *esq_pedido
+      - {type: field_equals, name: cliente, params: {path: cliente, normalize: true}}
+      - {type: field_equals, name: fecha, params: {path: fecha_entrega}}
+      - {type: field_equals, name: cantidad, params: {path: items.0.cantidad}}
+      - {type: field_equals, name: total, params: {path: total_unidades}}
+
+  - id: extraccion-027
+    split: dev
+    tags: [dificultad:media, tipo:pedido]
+    system: *sis_pedido
+    prompt: |
+      Hola, somos Hotel Pacífico. Necesitamos una docena de Audífonos Brisa y media docena de
+      Cámara web Lucero para el 22 de diciembre de 2026.
+    expected:
+      cliente: Hotel Pacífico
+      fecha_entrega: "2026-12-22"
+      items: [{producto: Audífonos Brisa, cantidad: 12}, {producto: Cámara web Lucero, cantidad: 6}]
+      total_unidades: 18
+    checks:
+      - *esq_pedido
+      - {type: field_equals, name: fecha, params: {path: fecha_entrega}}
+      - {type: field_equals, name: cantidad_1, params: {path: items.0.cantidad}}
+      - {type: field_equals, name: cantidad_2, params: {path: items.1.cantidad}}
+      - {type: field_equals, name: total, params: {path: total_unidades}}
+
+  - id: extraccion-028
+    split: test
+    tags: [dificultad:media, tipo:pedido]
+    system: *sis_pedido
+    prompt: 'Oficina Brava confirma: 10 Teclado Quipu; 10 Mouse Colibrí; 1 Dock USB-C Ruta. Entrega el lunes 14 de diciembre de 2026.'
+    expected:
+      cliente: Oficina Brava
+      fecha_entrega: "2026-12-14"
+      items:
+        - {producto: Teclado Quipu, cantidad: 10}
+        - {producto: Mouse Colibrí, cantidad: 10}
+        - {producto: Dock USB-C Ruta, cantidad: 1}
+      total_unidades: 21
+    checks:
+      - *esq_pedido
+      - {type: field_equals, name: fecha, params: {path: fecha_entrega}}
+      - {type: field_equals, name: items, params: {path: items, normalize: true}}
+      - {type: field_equals, name: total, params: {path: total_unidades}}
+
+  - id: extraccion-029
+    split: dev
+    tags: [dificultad:dificil, tipo:pedido]
+    system: *sis_pedido
+    prompt: |
+      Estudio Nazca pide 4 Laptop Andina 14 y 2 Monitor Cumbre 27 para el 2026-12-28.
+      Corrección: al final quieren 3 Laptop Andina 14, no 4, y agreguen 3 Teclado Quipu.
+    expected:
+      cliente: Estudio Nazca
+      fecha_entrega: "2026-12-28"
+      items:
+        - {producto: Laptop Andina 14, cantidad: 3}
+        - {producto: Monitor Cumbre 27, cantidad: 2}
+        - {producto: Teclado Quipu, cantidad: 3}
+      total_unidades: 8
+    checks:
+      - *esq_pedido
+      - {type: field_equals, name: laptops, params: {path: items.0.cantidad}}
+      - {type: field_equals, name: teclados, params: {path: items.2, normalize: true}}
+      - {type: field_equals, name: total, params: {path: total_unidades}}
+
+  - id: extraccion-030
+    split: test
+    tags: [dificultad:dificil, tipo:pedido]
+    system: *sis_pedido
+    prompt: |
+      Mensaje recibido el miércoles 2 de diciembre de 2026: "Colegio Pachacútec necesita 30
+      Audífonos Brisa para dentro de dos semanas exactas, el mismo día de la semana."
+    expected:
+      cliente: Colegio Pachacútec
+      fecha_entrega: "2026-12-16"
+      items: [{producto: Audífonos Brisa, cantidad: 30}]
+      total_unidades: 30
+    checks:
+      - *esq_pedido
+      - {type: field_equals, name: cliente, params: {path: cliente, normalize: true}}
+      - {type: field_equals, name: fecha, params: {path: fecha_entrega}}
+      - {type: field_equals, name: cantidad, params: {path: items.0.cantidad}}
