@@ -49,6 +49,38 @@ def test_stops_at_first_failure(tmp_path: Path) -> None:
     assert any("Falló" in line for line in logs)
 
 
+def test_from_step_skips_previous_steps(tmp_path: Path) -> None:
+    calls: list[Sequence[str]] = []
+    p = plan(tmp_path)
+    p.from_step = 6
+    logs: list[str] = []
+    assert run_plan(p, lambda argv: calls.append(argv) or 0, log=logs.append) == 0
+    assert list(calls[0][:2]) == ["ace", "report"]
+    assert len(calls) == len(commands(p)) - 5
+    assert sum("omitido" in line for line in logs) == 5
+
+
+def test_from_step_out_of_range(tmp_path: Path) -> None:
+    p = plan(tmp_path)
+    p.from_step = 99
+    assert run_plan(p, lambda _argv: 0, log=lambda _line: None) == 2
+
+
+def test_stops_when_reflector_proposes_no_rules(tmp_path: Path) -> None:
+    calls: list[Sequence[str]] = []
+
+    def fake_main(argv: Sequence[str]) -> int:
+        calls.append(argv)
+        if list(argv[:2]) == ["ace", "reflect"]:
+            (tmp_path / "work" / "playbook.yaml").write_text("version: 1\nrules: []\n", encoding="utf-8")
+        return 0
+
+    logs: list[str] = []
+    assert run_plan(plan(tmp_path), fake_main, log=logs.append) == 3
+    assert list(calls[-1][:2]) == ["ace", "reflect"]
+    assert any("no propuso reglas" in line for line in logs)
+
+
 def test_dry_run_and_parser(capsys: pytest.CaptureFixture[str]) -> None:
     build_parser()  # todos los subcomandos registran sin romper
     assert main(["demo", "record", "--dry-run"]) == 0

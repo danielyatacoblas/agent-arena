@@ -22,5 +22,8 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 - `make demo`: UI en replay x40 de las corridas reales grabadas, sin red ni gasto (`docs/LOCAL-DEMO.md`).
 
 ### Corregido
+- `arena demo record`: el Reflector por defecto pasa a `llama3.2:3b` (`qwen3:4b` con `think=false`
+  razonaba en texto y agotaba `max_tokens` sin devolver JSON); se detiene si no hay reglas
+  propuestas y admite `--from-step` para retomar.
 - Las reglas guardan el `source` del Reflector y el reporte ACE lo muestra.
 - En replay, la UI muestra el total grabado y no el reloj acelerado.
