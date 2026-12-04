@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Traza {{ run.run_id }} · Agent Arena{% endblock %}
+{% block content %}
+<h1>Traza {{ run.run_id }}</h1>
+<p class="lead">
+  {{ run.model_id }} · tarea {{ run.task_id }} ·
+  <span class="badge badge-{{ badge_kind(badge) }}" title="origen de los datos">{{ badge }}</span>
+  {% if not badge_from_index %}<span class="muted">(origen según la traza)</span>{% endif %}
+</p>
+<dl class="metrics card">
+  <div><dt>estado</dt><dd>{{ run.status }}</dd></div>
+  <div><dt>pasos</dt><dd>{{ steps | length }}</dd></div>
+  <div><dt>tools</dt><dd>{{ run.tool_call_count }}</dd></div>
+  <div><dt>tokens</dt><dd>{{ run.tokens["in"] }} → {{ run.tokens["out"] }}</dd></div>
+  <div><dt>costo</dt><dd>{{ run.cost_usd | usd(run.price_verified) }}</dd></div>
+  <div><dt>1.er TTFT</dt><dd>{{ run.first_ttft_ms | ms }}</dd></div>
+  <div><dt>{{ total[1] }}</dt><dd>{{ total[0] | ms }}</dd></div>
+</dl>
+{% if run.error %}<p class="banner banner-danger">{{ run.error }}</p>{% endif %}
+
+<ol class="timeline">
+  {% for s in steps %}
+  <li class="card">
+    <h2>Paso {{ s.step + 1 }} <span class="muted">· {{ s.finish_reason }}</span></h2>
+    <dl class="metrics">
+      <div><dt>tokens</dt><dd>{{ s.tokens_in }} → {{ s.tokens_out }}</dd></div>
+      <div><dt>caché</dt><dd>{{ s.cache_read }}/{{ s.cache_write }}</dd></div>
+      <div><dt>costo</dt><dd>{{ s.cost_usd | usd(s.price_verified) }}</dd></div>
+      <div><dt>TTFT</dt><dd>{{ s.ttft_ms | ms }}</dd></div>
+      <div><dt>latencia</dt><dd>{{ s.latency_ms | ms }}</dd></div>
+    </dl>
+    {% if s.text %}<p class="step-text">{{ s.text }}</p>{% endif %}
+    {% for c in s.tool_calls %}
+    <details class="tool-call">
+      <summary><code class="tool{% if c.is_error %} tool-error{% endif %}">{{ c.tool_name }}</code>{% if c.is_error %} (error){% endif %}</summary>
+      <p class="muted">Argumentos</p>
+      <pre>{{ c.tool_args | tojson(indent=2) }}</pre>
+      <p class="muted">Resultado (datos sintéticos)</p>
+      <pre>{{ c.tool_result[:4000] }}</pre>
+    </details>
+    {% endfor %}
+  </li>
+  {% endfor %}
+</ol>
+{% if run.final_text %}<h2>Respuesta final</h2><blockquote class="final">{{ run.final_text }}</blockquote>{% endif %}
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Corrida {{ session.task_id }} · Agent Arena{% endblock %}
+{% block content %}
+<h1>Tarea {{ task_label }}</h1>
+<p class="lead">Modo: {{ mode_label }}</p>
+{% if session.mode_note %}<p class="banner banner-warn" role="status">{{ session.mode_note }}</p>{% endif %}
+
+<section id="arena-run" class="run"
+         data-events="/runs/{{ session.id }}/events" data-after="{{ after }}" data-done="{{ 1 if session.done else 0 }}">
+  <p id="run-status" class="run-status" role="status" aria-live="polite">
+    {% if session.done %}Corrida terminada.{% else %}Corriendo… las filas aparecen a medida que cada modelo avanza.{% endif %}
+  </p>
+  <p id="run-error" class="banner banner-danger" {% if not error %}hidden{% endif %}>{{ error or "" }}</p>
+  <div class="columns">
+    {% for col in session.columns %}
+    <article class="column" data-column="{{ loop.index0 }}" aria-labelledby="col-title-{{ loop.index0 }}">
+      <header class="column-head">
+        <h2 id="col-title-{{ loop.index0 }}">{{ col.model }}</h2>
+        <span class="badge badge-{{ badge_kind(col.badge) }}" title="origen de los datos">{{ col.badge }}</span>
+      </header>
+      <ol class="steps" aria-label="Pasos de {{ col.model }}">
+        {% for row in rows[loop.index0] %}{{ row | safe }}{% endfor %}
+      </ol>
+      <div class="column-summary">{% if summaries[loop.index0] %}{{ summaries[loop.index0] | safe }}{% endif %}</div>
+    </article>
+    {% endfor %}
+  </div>
+  <noscript><p class="hint">Sin JavaScript: recarga la página para ver el avance.</p></noscript>
+</section>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Leaderboard · Agent Arena{% endblock %}
+{% block content %}
+<h1>Leaderboard</h1>
+{% if not loaded or not rows %}
+<div class="card empty">
+  <p><strong>Todavía no hay resultados.</strong></p>
+  <p>Genera <code>leaderboard.json</code> con las evals y arranca la UI con <code>--leaderboard ARCHIVO</code>.</p>
+</div>
+{% else %}
+{% if meta %}
+<p class="lead">{% for k, v in meta.items() %}<span class="meta">{{ k }}: {{ v }}</span>{% endfor %}</p>
+{% endif %}
+<div class="table-wrap">
+<table class="board">
+  <caption>Puntaje con intervalo de confianza; las filas pendientes no tienen corrida real todavía.</caption>
+  <thead>
+    <tr>
+      <th scope="col">Modelo</th><th scope="col">Origen</th><th scope="col">Estado</th>
+      <th scope="col">Familia</th><th scope="col">Puntaje</th><th scope="col">IC</th><th scope="col">Tasa de aprobación</th>
+      <th scope="col">Costo</th><th scope="col">Si fuera Haiku 5.5 (estimación)</th><th scope="col">Juez (familia)</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in rows %}
+    <tr class="{% if r.pending %}pending{% endif %}">
+      <th scope="row">{{ r.model }}</th>
+      <td>{{ r.source }}</td>
+      <td>{% if r.pending %}<span class="badge badge-pending">{{ r.status }}</span>{% else %}{{ r.status }}{% endif %}</td>
+      <td>{{ r.family or "—" }}</td>
+      <td>{{ r.score | num }}</td>
+      <td>{% if r.ci %}[{{ r.ci[0] | num }}, {{ r.ci[1] | num }}]{% else %}—{% endif %}</td>
+      <td>{{ r.pass_rate | pct }}</td>
+      <td>{{ r.cost_usd | usd }}</td>
+      <td>{{ r.cost_reference | usd }}</td>
+      <td>{{ r.judge or "—" }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}
