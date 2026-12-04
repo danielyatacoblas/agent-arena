@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Aprendizaje (ACE) · Agent Arena{% endblock %}
+{% block content %}
+<h1>Aprendizaje con aprobación humana</h1>
+{% if not loaded or report.get("status") == "pending" %}
+<div class="card empty">
+  <p><strong>Todavía no hay un antes/después.</strong></p>
+  <p>{{ report.get("reason", "Corre arena ace report y arranca la UI con --ace ARCHIVO.") if report else "Corre arena ace report y arranca la UI con --ace ARCHIVO." }}</p>
+</div>
+{% else %}
+<p class="lead">
+  <span class="meta">modelo: {{ report.model_id }} ({{ report.model_source }})</span>
+  <span class="meta">Reflector: {{ report.reflector_model }} ({{ report.reflector_source }})</span>
+  <span class="meta">medido en: {{ report.split }}</span>
+</p>
+<p class="banner banner-warn" role="status">{{ report.rules_status_note }}</p>
+<div class="table-wrap">
+<table class="board" id="ace-summary">
+  <caption>Antes y después en tareas <strong>test</strong>, que el Reflector nunca vio.</caption>
+  <thead><tr><th scope="col"></th><th scope="col">Puntaje medio</th><th scope="col">Tasa de aprobación</th><th scope="col">Tareas</th><th scope="col">Costo</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Antes (prompt base)</th><td>{{ report.before.mean_score | num }}</td><td>{{ report.before.pass_rate | pct }}</td><td>{{ report.before.n_tasks }}</td><td>{{ report.before.cost_usd | usd }}</td></tr>
+    <tr><th scope="row">Después (con reglas)</th><td>{{ report.after.mean_score | num }}</td><td>{{ report.after.pass_rate | pct }}</td><td>{{ report.after.n_tasks }}</td><td>{{ report.after.cost_usd | usd }}</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="lead">
+  Delta {{ "%+.3f" | format(report.delta_mean) }} · IC95 % [{{ "%+.3f" | format(report.delta_ci[0]) }}, {{ "%+.3f" | format(report.delta_ci[1]) }}] ·
+  {% if report.conclusive %}<strong>concluyente</strong>{% else %}<strong>no concluyente</strong> (el IC cruza 0){% endif %}
+</p>
+<p>Arregladas: {{ report.fixed_tasks | join(", ") or "—" }} · Rotas: {{ report.broken_tasks | join(", ") or "—" }} ·
+  Tokens extra de prompt (estimado): {{ report.extra_prompt_tokens }}</p>
+<h2>Reglas evaluadas</h2>
+<ul class="rules">
+  {% for r in report.rules_evaluated %}
+  <li><span class="badge {% if r.status == 'approved' %}badge-ok{% else %}badge-pending{% endif %}">{{ r.status }}</span>
+    {{ r.text }} <small>(evidencia: {{ r.evidence | join(", ") }})</small></li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}
