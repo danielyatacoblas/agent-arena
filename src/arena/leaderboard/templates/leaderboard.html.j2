@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leaderboard Agent Arena · {{ lb.eval_id }}</title>
+<style>
+  :root {
+    --bg: #fafaf9; --fg: #1c1917; --muted: #57534e; --line: #e7e5e4; --card: #ffffff;
+    --accent: #0f766e; --warn-bg: #fef3c7; --warn-fg: #92400e; --est-bg: #e0f2fe; --est-fg: #075985;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --line: #44403c; --card: #292524;
+      --accent: #5eead4; --warn-bg: #451a03; --warn-fg: #fcd34d; --est-bg: #082f49; --est-fg: #7dd3fc;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 2rem 1rem; background: var(--bg); color: var(--fg);
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1280px; margin: 0 auto; }
+  h1 { font-size: 1.6rem; margin: 0 0 .25rem; }
+  h2 { font-size: 1.1rem; margin: 2rem 0 .5rem; }
+  .meta { color: var(--muted); margin: 0 0 1.5rem; }
+  .table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { padding: .55rem .7rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { font-size: .78rem; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); white-space: nowrap; }
+  td.n { text-align: right; white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  tr.pending td { color: var(--muted); }
+  .badge { display: inline-block; padding: .1rem .5rem; border-radius: 999px; font-size: .75rem; white-space: nowrap; }
+  .badge.pending { background: var(--warn-bg); color: var(--warn-fg); }
+  .badge.measured { background: var(--line); color: var(--fg); }
+  .badge.est { background: var(--est-bg); color: var(--est-fg); }
+  .src { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .8rem; }
+  .ci { color: var(--muted); font-size: .8rem; }
+  .note { font-size: .8rem; color: var(--muted); max-width: 22rem; }
+  ul { padding-left: 1.2rem; }
+  a { color: var(--accent); }
+  footer { margin-top: 2rem; color: var(--muted); font-size: .8rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Leaderboard Agent Arena</h1>
+  <p class="meta">
+    Evaluación <span class="src">{{ lb.eval_id }}</span> · modo {{ lb.manifest.mode }} ·
+    {{ lb.manifest.task_ids | length }} tareas · semilla {{ lb.manifest.seed }} · generado {{ lb.generated_at }}
+  </p>
+
+  <h2>Modelos medidos</h2>
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>#</th><th>Candidato</th><th>Origen</th><th>Tareas</th><th>Puntaje medio (IC 95%)</th><th>Aprobadas</th>
+        {% for suite in suites %}<th>{{ suite }}</th>{% endfor %}
+        <th>Costo real USD</th><th>Costo por éxito</th>
+        <th>Costo equiv. USD <span class="badge est">{{ lb.reference_label }}</span></th>
+        <th>Latencia p50 / p90 ms</th><th>TTFT p50 ms</th><th>Juez</th><th>Nota</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for row in measured %}
+      <tr>
+        <td class="n">{{ loop.index }}</td>
+        <td><strong>{{ row.candidate_id }}</strong><br><span class="ci">{{ row.provider }}{% if row.config_label %} · variante: {{ row.config_label }}{% endif %}</span></td>
+        <td><span class="src">{{ row.source }}</span></td>
+        <td class="n">{{ row.n_tasks }}</td>
+        <td class="n">{{ row.mean_score | num }}{% if row.score_ci %}<br><span class="ci">[{{ row.score_ci[0] | num }}, {{ row.score_ci[1] | num }}]</span>{% endif %}</td>
+        <td class="n">{{ row.pass_rate | pct }}</td>
+        {% for suite in suites %}<td class="n">{{ (row.by_suite or {}).get(suite) | num }}</td>{% endfor %}
+        <td class="n">{{ row.cost_usd_total | usd or "s/d" }}</td>
+        <td class="n">{{ row.cost_per_success | usd or "s/d" }}</td>
+        <td class="n">{{ row.cost_usd_equivalent_reference | usd or "s/d" }} <span class="badge est">estimación</span></td>
+        <td class="n">{{ row.latency_ms_p50 | num(0) }} / {{ row.latency_ms_p90 | num(0) }}</td>
+        <td class="n">{{ row.ttft_ms_p50 | num(0) or "s/d" }}</td>
+        <td><span class="src">{{ row.judge_model or "sin juez" }}</span></td>
+        <td class="note">{{ row.note }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="{{ 13 + suites | length }}">Sin modelos medidos en esta evaluación.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+
+  {% if pending %}
+  <h2>Pendientes de corrida real</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Modelo</th><th>Proveedor</th><th>Estado</th><th>Métricas</th><th>Nota</th></tr></thead>
+    <tbody>
+    {% for row in pending %}
+      <tr class="pending">
+        <td><strong>{{ row.model_id }}</strong></td>
+        <td>{{ row.provider }}</td>
+        <td><span class="badge pending">{{ pending_badge }}</span></td>
+        <td>sin datos: no se inventan resultados</td>
+        <td class="note">{{ row.note }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+
+  <h2>Notas</h2>
+  <ul>
+  {% for note in lb.notes %}<li>{{ note }}</li>{% endfor %}
+  </ul>
+
+  {% if lb.price_sources %}
+  <h2>Fuentes de precio</h2>
+  <ul>
+  {% for model, src in lb.price_sources.items() %}
+    <li><span class="src">{{ model }}</span>: <a href="{{ src.url }}">{{ src.url }}</a> · consultado {{ src.checked }} ·
+      {% if src.verified %}verificado{% else %}<span class="badge pending">sin verificar</span>{% endif %}</li>
+  {% endfor %}
+  </ul>
+  {% endif %}
+
+  <footer>
+    Agent Arena {{ lb.manifest.arena_version }} · esquema {{ lb.schema_version }} · precios consultados {{ lb.manifest.pricing_checked }}.
+    Origen: <span class="src">ollama:*</span> = salida real local, <span class="src">synthetic</span> = fixture,
+    <span class="src">live:*</span> = corrida real con gasto.
+  </footer>
+</main>
+</body>
+</html>
