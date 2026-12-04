@@ -1,0 +1,44 @@
+{
+  "candidate_id": "ollama/llama3.2:3b",
+  "config_label": null,
+  "eval_id": "310c5fbdc9e6",
+  "id": "8f30cced4e35",
+  "input": "Escribe una sola frase que empiece exactamente con 'Estimado vecino:' para invitarlo a la reunión del barrio del sábado.",
+  "metrics": {
+    "cost_reference_label": "estimación: si fuera claude-haiku-5-5",
+    "cost_usd_equivalent_reference": 2.96e-05,
+    "cost_usd_estimated": 0.0,
+    "latency_ms": 17274.75,
+    "tokens_total": 132,
+    "ttft_ms": 10334.355
+  },
+  "model_id": "ollama/llama3.2:3b",
+  "output": "Estimado vecino, te invitamos a una reunión del barrio del sábado para discutir temas de interés comunitario y mejorar la calidad de vida en nuestro barrio.",
+  "provider": "ollama",
+  "source": "ollama:llama3.2:3b",
+  "status": "ok",
+  "steps": [
+    {
+      "content": "Estimado vecino, te invitamos a una reunión del barrio del sábado para discutir temas de interés comunitario y mejorar la calidad de vida en nuestro barrio.",
+      "cost_usd_estimated": 0.0,
+      "data": {
+        "cost_reference_label": "estimación: si fuera claude-haiku-5-5",
+        "cost_usd_equivalent_reference": 2.96e-05,
+        "finish_reason": "stop",
+        "price_verified": true,
+        "tokens_reasoning": null,
+        "ttft_ms": 10334.355
+      },
+      "duration_ms": 17274,
+      "model": "ollama/llama3.2:3b",
+      "price_source": null,
+      "provider": "ollama",
+      "started_ms": 1,
+      "tokens_in": 91,
+      "tokens_out": 41,
+      "type": "llm"
+    }
+  ],
+  "task_id": "instrucciones-004",
+  "title": "instrucciones-004 · ollama/llama3.2:3b"
+}
