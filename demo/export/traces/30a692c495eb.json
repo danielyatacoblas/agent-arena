@@ -1,0 +1,44 @@
+{
+  "candidate_id": "ollama/llama3.2:3b",
+  "config_label": null,
+  "eval_id": "310c5fbdc9e6",
+  "id": "30a692c495eb",
+  "input": "Enumera exactamente 3 consejos para ahorrar energía en casa, cada uno en una línea que empiece con un guion (-). No agregues nada más.",
+  "metrics": {
+    "cost_reference_label": "estimación: si fuera claude-haiku-5-5",
+    "cost_usd_equivalent_reference": 5.25e-05,
+    "cost_usd_estimated": 0.0,
+    "latency_ms": 26485.469,
+    "tokens_total": 181,
+    "ttft_ms": 11343.238
+  },
+  "model_id": "ollama/llama3.2:3b",
+  "output": "- Ajusta la temperatura de tu casa según la estación para no perder energía en calefacción o aire acondicionado.\n- Utiliza cortinas y persianas para bloquear la luz del sol y la luz artificial en las ventanas.\n- Apaga las luces, televisores y electrodomésticos cuando no estén en uso para evitar el desperdicio de energía.",
+  "provider": "ollama",
+  "source": "ollama:llama3.2:3b",
+  "status": "ok",
+  "steps": [
+    {
+      "content": "- Ajusta la temperatura de tu casa según la estación para no perder energía en calefacción o aire acondicionado.\n- Utiliza cortinas y persianas para bloquear la luz del sol y la luz artificial en las ventanas.\n- Apaga las luces, televisores y electrodomésticos cuando no estén en uso para evitar el desperdicio de energía.",
+      "cost_usd_estimated": 0.0,
+      "data": {
+        "cost_reference_label": "estimación: si fuera claude-haiku-5-5",
+        "cost_usd_equivalent_reference": 5.25e-05,
+        "finish_reason": "stop",
+        "price_verified": true,
+        "tokens_reasoning": null,
+        "ttft_ms": 11343.238
+      },
+      "duration_ms": 26484,
+      "model": "ollama/llama3.2:3b",
+      "price_source": null,
+      "provider": "ollama",
+      "started_ms": 0,
+      "tokens_in": 95,
+      "tokens_out": 86,
+      "type": "llm"
+    }
+  ],
+  "task_id": "instrucciones-002",
+  "title": "instrucciones-002 · ollama/llama3.2:3b"
+}

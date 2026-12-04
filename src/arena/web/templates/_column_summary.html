@@ -1,0 +1,15 @@
+<div class="summary status-{{ r.status }}">
+  <p class="summary-status">Estado: <strong>{{ r.status }}</strong></p>
+  <dl class="metrics">
+    <div><dt>pasos</dt><dd>{{ r.steps }}</dd></div>
+    <div><dt>tools</dt><dd>{{ r.tool_calls }}</dd></div>
+    <div><dt>tokens</dt><dd>{{ r.tokens["in"] }} → {{ r.tokens["out"] }}</dd></div>
+    <div><dt>costo</dt><dd>{{ r.cost_usd | usd(r.price_verified) }}</dd></div>
+    <div><dt>1.er TTFT</dt><dd>{{ r.first_ttft_ms | ms }}</dd></div>
+    <div><dt>{{ r.latency_label }}</dt><dd>{{ r.latency_ms | ms }}</dd></div>
+  </dl>
+  {% if r.error %}<p class="summary-error">{{ r.error }}</p>{% endif %}
+  {% if r.final_text %}<blockquote class="final">{{ r.final_text }}</blockquote>{% endif %}
+  {% if not r.price_verified %}<p class="hint">* precio sin verificar en la fuente oficial.</p>{% endif %}
+  <a href="/traces/{{ r.run_id }}">Ver traza completa</a>
+</div>

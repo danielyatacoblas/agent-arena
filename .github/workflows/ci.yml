@@ -1,0 +1,58 @@
+# CI sin costo: solo mocks, cassettes y datos sintéticos. Ningún job usa secretos
+# ni llama a APIs pagas. Los PR de forks corren igual (no hay secretos que exponer).
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Instalar dependencias (lock con hashes)
+        run: uv sync --locked
+      - name: Ruff
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+      - name: Pyright (estricto en src)
+        run: uv run pyright
+      - name: Tests (red bloqueada fuera de localhost)
+        run: uv run pytest --cov=arena --cov-report=term-missing
+      - name: CLI de humo sin red
+        run: |
+          uv run arena prices
+          uv run arena run --task datasets/smoke/reservas-001.yaml --fake --out ${{ runner.temp }}/runs
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build de la imagen (sin push)
+        run: docker build -f infra/Dockerfile -t agent-arena:ci .
+
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

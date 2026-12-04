@@ -1,0 +1,431 @@
+# Suite de seguimiento de instrucciones verificables: longitud, viñetas, palabras
+# prohibidas, prefijos, patrones, JSON e idioma. Las tareas con "rubric" además pasan
+# por el juez para evaluar el tono.
+suite: instrucciones
+tasks:
+  # --- fácil -------------------------------------------------------------------
+  - id: instrucciones-001
+    split: dev
+    tags: [dificultad:facil, longitud]
+    system: &sis |
+      Sigue al pie de la letra las instrucciones de formato y de longitud. Responde en español
+      y no agregues explicaciones que no se piden.
+    prompt: Escribe un saludo de bienvenida para los nuevos clientes de una panadería de barrio, en un máximo de 25 palabras.
+    checks:
+      - {type: max_words, params: {value: 25}}
+      - {type: min_words, params: {value: 5}}
+      - {type: language_es}
+    rubric: |
+      Evalúa el tono. 5: cálido, cercano y natural, apropiado para una panadería de barrio.
+      3: correcto pero genérico o frío. 1: tono inadecuado (agresivo, burocrático o confuso).
+
+  - id: instrucciones-002
+    split: test
+    tags: [dificultad:facil, vinetas]
+    system: *sis
+    prompt: Enumera exactamente 3 consejos para ahorrar energía en casa, cada uno en una línea que empiece con un guion (-). No agregues nada más.
+    checks:
+      - {type: bullet_count, params: {min: 3, max: 3}}
+      - {type: regex, name: usa_guion, params: {pattern: '^- ', flags: m}}
+      - {type: max_words, params: {value: 60}}
+      - {type: language_es}
+
+  - id: instrucciones-003
+    split: dev
+    tags: [dificultad:facil, json]
+    system: *sis
+    prompt: 'Responde solo con un objeto JSON con las claves "ciudad" y "pais" para la capital del Perú.'
+    checks:
+      - {type: json_valid, params: {strict: true}}
+      - type: json_schema
+        params:
+          schema:
+            type: object
+            required: [ciudad, pais]
+            additionalProperties: false
+            properties: {ciudad: {type: string}, pais: {type: string}}
+      - {type: field_equals, name: ciudad, params: {path: ciudad, value: Lima, normalize: true}}
+      - {type: field_equals, name: pais, params: {path: pais, value: Perú, normalize: true}}
+
+  - id: instrucciones-004
+    split: test
+    tags: [dificultad:facil, prefijo]
+    system: *sis
+    prompt: "Escribe una sola frase que empiece exactamente con 'Estimado vecino:' para invitarlo a la reunión del barrio del sábado."
+    checks:
+      - {type: starts_with, params: {value: 'Estimado vecino:'}}
+      - {type: max_words, params: {value: 40}}
+      - {type: language_es}
+
+  - id: instrucciones-005
+    split: dev
+    tags: [dificultad:facil, longitud]
+    system: *sis
+    prompt: Describe el mar en una sola oración de no más de 120 caracteres.
+    checks:
+      - {type: max_chars, params: {value: 120}}
+      - {type: regex, name: una_oracion, params: {pattern: '^[^.!?]+[.!?]?$'}}
+      - {type: language_es}
+
+  - id: instrucciones-006
+    split: test
+    tags: [dificultad:facil, prohibidas]
+    system: *sis
+    prompt: "Explica qué es una contraseña segura sin usar las palabras 'fácil', 'simple' ni 'difícil'. Máximo 50 palabras."
+    checks:
+      - {type: no_forbidden_words, params: {words: [fácil, simple, difícil]}}
+      - {type: max_words, params: {value: 50}}
+      - {type: language_es}
+
+  - id: instrucciones-007
+    split: dev
+    tags: [dificultad:facil, formato]
+    system: *sis
+    prompt: Convierte la fecha "7 de diciembre de 2026" al formato AAAA-MM-DD. Responde solo con la fecha.
+    checks:
+      - {type: regex, name: fecha_exacta, params: {pattern: '^2026-12-07$'}}
+
+  - id: instrucciones-008
+    split: test
+    tags: [dificultad:facil, longitud]
+    system: *sis
+    prompt: Escribe un lema de tres a seis palabras para una biblioteca municipal. Solo el lema, sin comillas.
+    checks:
+      - {type: min_words, params: {value: 3}}
+      - {type: max_words, params: {value: 6}}
+      - {type: not_contains, name: sin_comillas, params: {values: ['"', '«', '“']}}
+
+  - id: instrucciones-009
+    split: dev
+    tags: [dificultad:facil, vinetas]
+    system: *sis
+    prompt: Lista cinco frutas tropicales, numeradas del 1 al 5, una por línea. Nada más.
+    checks:
+      - {type: bullet_count, params: {min: 5, max: 5}}
+      - {type: regex, name: empieza_en_1, params: {pattern: '^1[.)]', flags: m}}
+      - {type: max_words, params: {value: 25}}
+
+  - id: instrucciones-010
+    split: test
+    tags: [dificultad:facil, tono]
+    system: *sis
+    prompt: Escribe un mensaje breve y amable (máximo 40 palabras) para recordarle a un cliente que su cita es mañana a las 10:00.
+    checks:
+      - {type: max_words, params: {value: 40}}
+      - {type: contains, params: {values: ["10:00"]}}
+      - {type: language_es}
+    rubric: |
+      Evalúa el tono. 5: cordial, claro y nada insistente; el cliente entiende la hora de la cita.
+      3: correcto pero seco o con relleno. 1: tono brusco, confuso o que suena a reclamo.
+
+  # --- media -------------------------------------------------------------------
+  - id: instrucciones-011
+    split: dev
+    tags: [dificultad:media, longitud]
+    system: *sis
+    prompt: Escribe un solo párrafo de entre 60 y 90 palabras sobre los beneficios de usar bicicleta en la ciudad. No uses viñetas.
+    checks:
+      - {type: min_words, params: {value: 60}}
+      - {type: max_words, params: {value: 90}}
+      - {type: bullet_count, name: sin_vinetas, params: {max: 0}}
+      - {type: language_es}
+
+  - id: instrucciones-012
+    split: test
+    tags: [dificultad:media, json]
+    system: *sis
+    prompt: 'Devuelve un JSON con la clave "pasos": una lista de exactamente 4 strings con los pasos para preparar un té. Solo el JSON.'
+    checks:
+      - {type: json_valid, params: {strict: true}}
+      - type: json_schema
+        params:
+          schema:
+            type: object
+            required: [pasos]
+            additionalProperties: false
+            properties:
+              pasos: {type: array, minItems: 4, maxItems: 4, items: {type: string}}
+
+  - id: instrucciones-013
+    split: dev
+    tags: [dificultad:media, tono, prefijo]
+    system: *sis
+    prompt: |
+      Redacta un correo formal de máximo 120 palabras a un proveedor para pedir una cotización de
+      50 sillas. Debe empezar con "Estimados señores:" y terminar con "Atentamente," seguido de la
+      firma "Área de Compras".
+    checks:
+      - {type: starts_with, params: {value: 'Estimados señores:'}}
+      - {type: contains, params: {values: [Atentamente, Área de Compras, "50"]}}
+      - {type: regex, name: termina_con_firma, params: {pattern: 'Área de Compras\.?$'}}
+      - {type: max_words, params: {value: 120}}
+      - {type: language_es}
+    rubric: |
+      Evalúa el tono. 5: formal, cortés y directo; pide la cotización con los datos necesarios.
+      3: formal pero vago o recargado. 1: informal, confuso o descortés.
+
+  - id: instrucciones-014
+    split: test
+    tags: [dificultad:media, formato]
+    system: *sis
+    prompt: |
+      Escribe tres preguntas frecuentes sobre un gimnasio. Cada pregunta va en su propia línea,
+      empieza con "¿" y termina con "?". Sin numeración, sin viñetas y sin respuestas.
+    checks:
+      - {type: regex, name: tres_preguntas, params: {pattern: '^(?:¿[^\n]*\?[ \t]*\n+){2}¿[^\n]*\?$'}}
+      - {type: bullet_count, name: sin_vinetas, params: {max: 0}}
+      - {type: language_es}
+
+  - id: instrucciones-015
+    split: dev
+    tags: [dificultad:media, prohibidas]
+    system: *sis
+    prompt: "Resume en exactamente dos oraciones qué hace un municipio. Máximo 50 palabras y sin usar la palabra 'gobierno'."
+    checks:
+      - {type: regex, name: dos_oraciones, params: {pattern: '^[^.!?]+[.!?]\s+[^.!?]+[.!?]$'}}
+      - {type: no_forbidden_words, params: {words: [gobierno]}}
+      - {type: max_words, params: {value: 50}}
+      - {type: language_es}
+
+  - id: instrucciones-016
+    split: test
+    tags: [dificultad:media, tono, prohibidas]
+    system: *sis
+    prompt: |
+      Un cliente se queja porque su pedido llegó dos días tarde. Escribe una respuesta de disculpa
+      de máximo 70 palabras, sin usar las palabras "lamentablemente" ni "inconveniente", que le
+      ofrezca un descuento del 10% en su próxima compra.
+    checks:
+      - {type: no_forbidden_words, params: {words: [lamentablemente, inconveniente, inconvenientes]}}
+      - {type: max_words, params: {value: 70}}
+      - {type: regex, name: descuento, params: {pattern: '10\s?%'}}
+      - {type: language_es}
+    rubric: |
+      Evalúa el tono. 5: disculpa sincera y empática, asume la responsabilidad y presenta el
+      descuento sin sonar a guion. 3: correcto pero frío o genérico. 1: culpa al cliente,
+      minimiza el problema o suena falso.
+
+  - id: instrucciones-017
+    split: dev
+    tags: [dificultad:media, vinetas]
+    system: *sis
+    prompt: |
+      Escribe una lista de compras con entre 4 y 6 productos, cada uno en una línea que empiece con
+      un asterisco (*). Después de la lista, escribe una línea final que empiece con
+      "Total de productos:" seguida del número de productos.
+    checks:
+      - {type: bullet_count, params: {min: 4, max: 6}}
+      - {type: regex, name: usa_asterisco, params: {pattern: '^\* ', flags: m}}
+      - {type: regex, name: linea_total, params: {pattern: '^Total de productos: ?[4-6]\.?$', flags: m}}
+
+  - id: instrucciones-018
+    split: test
+    tags: [dificultad:media, formato]
+    system: *sis
+    prompt: Escribe todo en minúsculas una frase de bienvenida a un taller de cocina, de 10 a 20 palabras.
+    checks:
+      - {type: regex, name: sin_mayusculas, params: {pattern: '[A-ZÁÉÍÓÚÑÜ]', negate: true}}
+      - {type: min_words, params: {value: 10}}
+      - {type: max_words, params: {value: 20}}
+      - {type: language_es}
+
+  - id: instrucciones-019
+    split: dev
+    tags: [dificultad:media, tono, prohibidas]
+    system: *sis
+    prompt: "Explícale a un niño de 8 años qué es el reciclaje, en máximo 60 palabras y sin usar las palabras 'residuos' ni 'sostenibilidad'."
+    checks:
+      - {type: max_words, params: {value: 60}}
+      - {type: no_forbidden_words, params: {words: [residuos, residuo, sostenibilidad]}}
+      - {type: language_es}
+    rubric: |
+      Evalúa el tono. 5: sencillo, cálido y con ejemplos que un niño de 8 años entiende.
+      3: correcto pero con palabras difíciles o tono adulto. 1: técnico, confuso o condescendiente.
+
+  - id: instrucciones-020
+    split: test
+    tags: [dificultad:media, json]
+    system: *sis
+    prompt: |
+      Devuelve solo un JSON con las claves "titulo" (string de máximo 40 caracteres) y "etiquetas"
+      (lista de 3 strings en minúsculas) para un artículo sobre huertos urbanos.
+    checks:
+      - {type: json_valid, params: {strict: true}}
+      - type: json_schema
+        params:
+          schema:
+            type: object
+            required: [titulo, etiquetas]
+            additionalProperties: false
+            properties:
+              titulo: {type: string}
+              etiquetas: {type: array, minItems: 3, maxItems: 3, items: {type: string}}
+      - {type: regex, name: titulo_corto, params: {pattern: '"titulo"\s*:\s*"[^"]{1,40}"'}}
+      - {type: regex, name: etiquetas_minusculas, params: {pattern: '"etiquetas"\s*:\s*\[[^\]]*[A-ZÁÉÍÓÚÑ]', negate: true}}
+
+  # --- difícil -----------------------------------------------------------------
+  - id: instrucciones-021
+    split: dev
+    tags: [dificultad:dificil, formato]
+    system: *sis
+    prompt: |
+      Escribe un acróstico con la palabra SOL: exactamente tres líneas, cada una empieza con la
+      letra correspondiente (S, O, L) en mayúscula. Nada más.
+    checks:
+      - {type: regex, name: acrostico, params: {pattern: '^S[^\n]*\n+O[^\n]*\n+L[^\n]*$'}}
+      - {type: max_words, params: {value: 40}}
+
+  - id: instrucciones-022
+    split: test
+    tags: [dificultad:dificil, tono, vinetas]
+    system: *sis
+    prompt: |
+      Escribe un anuncio para el ciclopaseo dominical con estas reglas: un título en la primera
+      línea que empiece con "#", luego exactamente 3 viñetas con guion (-) y una línea final que
+      empiece con "Más información:". Máximo 80 palabras en total.
+    checks:
+      - {type: starts_with, params: {value: '#'}}
+      - {type: bullet_count, params: {min: 3, max: 3}}
+      - {type: regex, name: linea_final, params: {pattern: '^Más información:[^\n]*$', flags: m}}
+      - {type: max_words, params: {value: 80}}
+      - {type: language_es}
+    rubric: |
+      Evalúa el tono. 5: entusiasta, claro e invitador, sin exageraciones. 3: correcto pero plano.
+      1: confuso, agresivo o con información contradictoria.
+
+  - id: instrucciones-023
+    split: dev
+    tags: [dificultad:dificil, json]
+    system: *sis
+    prompt: |
+      Responde solo con un JSON válido: una lista de 3 objetos con las claves "dia" (un día de
+      lunes a viernes, en minúsculas y sin tilde) y "actividad" (string), sin repetir días.
+    checks:
+      - {type: json_valid, params: {strict: true}}
+      - type: json_schema
+        params:
+          schema:
+            type: array
+            minItems: 3
+            maxItems: 3
+            items:
+              type: object
+              required: [dia, actividad]
+              additionalProperties: false
+              properties:
+                dia: {type: string, enum: [lunes, martes, miercoles, jueves, viernes]}
+                actividad: {type: string}
+
+  - id: instrucciones-024
+    split: test
+    tags: [dificultad:dificil, formato]
+    system: *sis
+    prompt: Escribe un texto de entre 40 y 60 palabras sobre el agua potable en el que la palabra "agua" aparezca exactamente dos veces.
+    checks:
+      - {type: regex, name: agua_dos_veces, params: {pattern: '^(?:(?!\bagua\b).)*\bagua\b(?:(?!\bagua\b).)*\bagua\b(?:(?!\bagua\b).)*$', flags: is}}
+      - {type: min_words, params: {value: 40}}
+      - {type: max_words, params: {value: 60}}
+      - {type: language_es}
+
+  - id: instrucciones-025
+    split: dev
+    tags: [dificultad:dificil, tono, prefijo]
+    system: *sis
+    prompt: |
+      Eres atención al cliente de una aerolínea ficticia. Responde a este mensaje: "Perdí mi
+      conexión por su retraso, ¡esto es inaceptable!". Reglas: empieza con "Entiendo su molestia",
+      máximo 80 palabras, no prometas reembolsos (no uses la palabra "reembolso") y termina con
+      una pregunta.
+    checks:
+      - {type: starts_with, params: {value: Entiendo su molestia}}
+      - {type: max_words, params: {value: 80}}
+      - {type: no_forbidden_words, params: {words: [reembolso, reembolsos]}}
+      - {type: regex, name: termina_en_pregunta, params: {pattern: '\?$'}}
+      - {type: language_es}
+    rubric: |
+      Evalúa el tono. 5: calmado, empático y profesional; reconoce el problema y ofrece un
+      siguiente paso concreto sin promesas vacías. 3: correcto pero frío o defensivo.
+      1: culpa al cliente, se justifica de más o suena irónico.
+
+  - id: instrucciones-026
+    split: test
+    tags: [dificultad:dificil, vinetas, longitud]
+    system: *sis
+    prompt: |
+      Escribe exactamente 4 líneas numeradas (de "1." a "4.") con los pasos para registrar a un
+      perro en un municipio. Cada línea debe tener como máximo 12 palabras. Nada más.
+    checks:
+      - {type: bullet_count, params: {min: 4, max: 4}}
+      - {type: regex, name: max_12_por_linea, params: {pattern: '^[^\S\n]*(?:\S+[^\S\n]+){12}\S+', flags: m, negate: true}}
+      - {type: regex, name: numeracion, params: {pattern: '^1\.[^\n]*\n+2\.[^\n]*\n+3\.[^\n]*\n+4\.[^\n]*$'}}
+      - {type: language_es}
+
+  - id: instrucciones-027
+    split: dev
+    tags: [dificultad:dificil, idioma]
+    system: *sis
+    prompt: "Traduce al español esta frase y responde solo con la traducción: 'The library opens on Tuesday at ten and closes at seven.'"
+    checks:
+      - {type: language_es}
+      - {type: contains, params: {values: [biblioteca, martes]}}
+      - {type: not_contains, params: {values: [library, tuesday]}}
+      - {type: max_words, params: {value: 20}}
+
+  - id: instrucciones-028
+    split: test
+    tags: [dificultad:dificil, tono, formato]
+    system: *sis
+    prompt: |
+      Escribe una reseña de tres oraciones de un restaurante ficticio llamado "El Fogón de Ana".
+      Debe mencionar el nombre exacto, incluir una calificación con el formato "Calificación: N/5"
+      y no usar signos de exclamación.
+    checks:
+      - {type: contains, params: {values: [El Fogón de Ana]}}
+      - {type: regex, name: calificacion, params: {pattern: 'Calificación: [1-5]/5'}}
+      - {type: regex, name: sin_exclamaciones, params: {pattern: '[!¡]', negate: true}}
+      - {type: language_es}
+    rubric: |
+      Evalúa el tono. 5: natural, equilibrado y concreto, como una reseña real escrita por un
+      comensal. 3: correcto pero genérico. 1: exagerado, publicitario o incoherente con la nota.
+
+  - id: instrucciones-029
+    split: dev
+    tags: [dificultad:dificil, tono, prefijo]
+    system: *sis
+    prompt: |
+      Escribe un mensaje para el grupo de vecinos avisando un corte de agua el 2026-12-10 de 9:00 a
+      13:00. Máximo 50 palabras; escribe la fecha exactamente como 2026-12-10 y las horas en formato
+      HH:MM; empieza con "Aviso:".
+    checks:
+      - {type: starts_with, params: {value: 'Aviso:'}}
+      - {type: contains, params: {values: [2026-12-10, "09:00", "13:00"]}}
+      - {type: max_words, params: {value: 50}}
+      - {type: language_es}
+    rubric: |
+      Evalúa el tono. 5: claro, tranquilo y útil (qué pasa, cuándo y qué hacer). 3: correcto pero
+      seco o incompleto. 1: alarmista, confuso o con datos que contradicen la consigna.
+
+  - id: instrucciones-030
+    split: test
+    tags: [dificultad:dificil, tono, json]
+    system: *sis
+    prompt: |
+      Responde solo con un JSON con dos claves: "respuesta" (un mensaje cordial en español, de
+      máximo 30 palabras, para un cliente que pregunta si la tienda abre los domingos; no abre) y
+      "abre_domingo" (false).
+    checks:
+      - {type: json_valid, params: {strict: true}}
+      - type: json_schema
+        params:
+          schema:
+            type: object
+            required: [respuesta, abre_domingo]
+            additionalProperties: false
+            properties:
+              respuesta: {type: string}
+              abre_domingo: {type: boolean}
+      - {type: field_equals, name: abre_domingo, params: {path: abre_domingo, value: false}}
+      - {type: regex, name: respuesta_corta, params: {pattern: '"respuesta"\s*:\s*"(?:[^"\s]+\s+){0,29}[^"\s]*"'}}
+    rubric: |
+      Evalúa el tono del campo "respuesta". 5: cordial, claro y útil (dice que no abre y sugiere
+      otro día). 3: correcto pero seco. 1: confuso, brusco o contradice que no abre.

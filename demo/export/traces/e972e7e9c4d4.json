@@ -1,0 +1,44 @@
+{
+  "candidate_id": "ollama/deepseek-r1:8b",
+  "config_label": null,
+  "eval_id": "310c5fbdc9e6",
+  "id": "e972e7e9c4d4",
+  "input": "Boleta de venta B002-1187 | Ferretería El Tornillo SRL | RUC 20601122334 | Emitida el 02/12/2026 | Total a pagar: S/ 89.50",
+  "metrics": {
+    "cost_reference_label": "estimación: si fuera claude-haiku-5-5",
+    "cost_usd_equivalent_reference": 0.0005339,
+    "cost_usd_estimated": 0.0,
+    "latency_ms": 356782.845,
+    "tokens_total": 1235,
+    "ttft_ms": 331948.031
+  },
+  "model_id": "ollama/deepseek-r1:8b",
+  "output": "\n{\n  \"emisor\": \"Ferretería El Tornillo SRL\",\n  \"ruc\": \"20601122334\",\n  \"fecha\": \"2026-12-02\",\n  \"moneda\": \"PEN\",\n  \"total\": 89.5\n}",
+  "provider": "ollama",
+  "source": "ollama:deepseek-r1:8b",
+  "status": "ok",
+  "steps": [
+    {
+      "content": "\n{\n  \"emisor\": \"Ferretería El Tornillo SRL\",\n  \"ruc\": \"20601122334\",\n  \"fecha\": \"2026-12-02\",\n  \"moneda\": \"PEN\",\n  \"total\": 89.5\n}",
+      "cost_usd_estimated": 0.0,
+      "data": {
+        "cost_reference_label": "estimación: si fuera claude-haiku-5-5",
+        "cost_usd_equivalent_reference": 0.0005339,
+        "finish_reason": "stop",
+        "price_verified": true,
+        "tokens_reasoning": null,
+        "ttft_ms": 331948.031
+      },
+      "duration_ms": 356782,
+      "model": "ollama/deepseek-r1:8b",
+      "price_source": null,
+      "provider": "ollama",
+      "started_ms": 0,
+      "tokens_in": 209,
+      "tokens_out": 1026,
+      "type": "llm"
+    }
+  ],
+  "task_id": "extraccion-002",
+  "title": "extraccion-002 · ollama/deepseek-r1:8b"
+}

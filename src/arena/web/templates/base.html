@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="htmx-config" content='{"includeIndicatorStyles": false, "responseHandling": [{"code": "204", "swap": false}, {"code": "[23]..", "swap": true}, {"code": "[45]..", "swap": true, "error": false}]}'>
+  <title>{% block title %}Agent Arena{% endblock %}</title>
+  <link rel="stylesheet" href="/static/arena.css">
+  <script src="{{ htmx_url }}" crossorigin="anonymous" defer></script>
+  <script src="{{ htmx_sse_url }}" crossorigin="anonymous" defer></script>
+  <script src="/static/arena.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al contenido</a>
+  <header class="topbar">
+    <a class="brand" href="/">Agent Arena</a>
+    <nav aria-label="Principal">
+      <a href="/">Nueva corrida</a>
+      <a href="/leaderboard">Leaderboard</a>
+      <a href="/ace">Aprendizaje (ACE)</a>
+    </nav>
+  </header>
+  {% if killed %}
+  <p class="banner banner-warn" role="status">Interruptor ARENA_KILL activo: toda corrida usa replay o modo sintético.</p>
+  {% endif %}
+  {% if "90" in alerts %}
+  <p class="banner banner-danger" role="status">Alerta: el gasto del mes superó el 90 % del tope mensual.</p>
+  {% elif "50" in alerts %}
+  <p class="banner banner-warn" role="status">Aviso: el gasto del mes superó el 50 % del tope mensual.</p>
+  {% endif %}
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="foot">
+    <p>Laboratorio local. Cada columna indica el origen de sus datos: sintético, replay, Ollama o live.</p>
+  </footer>
+</body>
+</html>

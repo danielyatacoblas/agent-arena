@@ -1,0 +1,44 @@
+{
+  "candidate_id": "ollama/llama3.2:3b",
+  "config_label": null,
+  "eval_id": "310c5fbdc9e6",
+  "id": "4edafd70c6a4",
+  "input": "Voy a abrir una librería de 80 m² de riesgo bajo. ¿Cuánto cuesta la licencia de funcionamiento?",
+  "metrics": {
+    "cost_reference_label": "estimación: si fuera claude-haiku-5-5",
+    "cost_usd_equivalent_reference": 5.79e-05,
+    "cost_usd_estimated": 0.0,
+    "latency_ms": 6834.172,
+    "tokens_total": 443,
+    "ttft_ms": 1443.457
+  },
+  "model_id": "ollama/llama3.2:3b",
+  "output": "La licencia de funcionamiento para establecimientos de riesgo bajo cuesta S/ 85. ( [licencia-funcionamiento#2] )",
+  "provider": "ollama",
+  "source": "ollama:llama3.2:3b",
+  "status": "ok",
+  "steps": [
+    {
+      "content": "La licencia de funcionamiento para establecimientos de riesgo bajo cuesta S/ 85. ( [licencia-funcionamiento#2] )",
+      "cost_usd_estimated": 0.0,
+      "data": {
+        "cost_reference_label": "estimación: si fuera claude-haiku-5-5",
+        "cost_usd_equivalent_reference": 5.79e-05,
+        "finish_reason": "stop",
+        "price_verified": true,
+        "tokens_reasoning": null,
+        "ttft_ms": 1443.457
+      },
+      "duration_ms": 6833,
+      "model": "ollama/llama3.2:3b",
+      "price_source": null,
+      "provider": "ollama",
+      "started_ms": 0,
+      "tokens_in": 409,
+      "tokens_out": 34,
+      "type": "llm"
+    }
+  ],
+  "task_id": "rag-002",
+  "title": "rag-002 · ollama/llama3.2:3b"
+}

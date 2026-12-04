@@ -1,0 +1,14 @@
+<li class="step">
+  <div class="step-head">
+    <span class="step-n">Paso {{ s.step }}</span>
+    {% for t in s.tools %}<code class="tool{% if t.is_error %} tool-error{% endif %}">{{ t.name }}{% if t.is_error %} (error){% endif %}</code>{% else %}<span class="muted">respuesta final</span>{% endfor %}
+  </div>
+  <dl class="metrics">
+    <div><dt>tokens</dt><dd>{{ s.tokens_in }} → {{ s.tokens_out }}{% if not s.usage_reported %} (sin reporte){% endif %}</dd></div>
+    {% if s.cache_read or s.cache_write %}<div><dt>caché</dt><dd>{{ s.cache_read }}/{{ s.cache_write }}</dd></div>{% endif %}
+    <div><dt>costo</dt><dd>{{ s.cost_usd | usd(s.price_verified) }}</dd></div>
+    <div><dt>TTFT</dt><dd>{{ s.ttft_ms | ms }}</dd></div>
+    <div><dt>latencia</dt><dd>{{ s.latency_ms | ms }}</dd></div>
+  </dl>
+  {% if s.text %}<p class="step-text">{{ s.text }}</p>{% endif %}
+</li>
