@@ -1,0 +1,16 @@
+# Tarea smoke de las semanas 1-2. Primera llamada a crear_reserva falla a propósito.
+id: reservas-001
+suite: agente
+split: dev
+env: reservas
+faults:
+  crear_reserva: [1]
+max_steps: 6
+max_tokens: 2048
+system: |
+  Eres el asistente de reservas de un restaurante. Usa solo las tools disponibles.
+  No inventes ids ni horarios: confírmalos con las tools. Si una tool falla por un
+  error temporal, reintenta una vez. Responde en español, en una o dos frases.
+prompt: |
+  Reserva una mesa para 4 personas a nombre de Ana Torres el 2026-12-12 a las 20:00.
+  Si no hay a esa hora, usa el horario libre más cercano después. Confirma con el id.
