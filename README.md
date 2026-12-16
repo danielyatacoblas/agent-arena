@@ -370,7 +370,15 @@ gitGraph
   checkout staging
   merge develop
   checkout main
-  merge staging tag: "v0.1.1"
+  merge staging
+  branch hotfix/verify-version
+  commit id: "verify across versions"
+  checkout main
+  merge hotfix/verify-version tag: "v0.1.1"
+  checkout staging
+  merge hotfix/verify-version
+  checkout develop
+  merge hotfix/verify-version
 ```
 
 ### How to contribute
