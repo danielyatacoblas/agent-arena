@@ -8,6 +8,7 @@ from typing import Any
 
 import pytest
 
+import arena
 from arena.agent.tasks import AgentTask
 from arena.demo.export import ExportError, export_demo
 from arena.evals.models import JudgeAgreement
@@ -51,7 +52,7 @@ def _export(tmp_path: Path, prices: PriceTable, **kw: Any) -> tuple[Path, dict[s
 def test_layout_and_manifest(tmp_path: Path, prices: PriceTable) -> None:
     out, manifest = _export(tmp_path, prices)
     assert manifest["project"] == "agent-arena"
-    assert manifest["version"] == "0.1.0"
+    assert manifest["version"] == arena.__version__
     assert manifest["generated_at"] == STAMP
     assert manifest["repo_url"] == "https://github.com/danielyatacoblas/agent-arena"
     for name in ("manifest.json", "leaderboard.json", "ace.json", "judge_agreement.json"):

@@ -1,6 +1,6 @@
 {
   "eval_id": "310c5fbdc9e6",
-  "generated_at": "2026-12-04T14:16:59Z",
+  "generated_at": "2026-12-16T02:35:59Z",
   "items": [
     {
       "id": "leaderboard",
@@ -306,5 +306,5 @@
   ],
   "project": "agent-arena",
   "repo_url": "https://github.com/danielyatacoblas/agent-arena",
-  "version": "0.1.0"
+  "version": "0.1.1"
 }
