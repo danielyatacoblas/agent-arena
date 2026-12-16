@@ -9,14 +9,14 @@
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![FastAPI + HTMX](https://img.shields.io/badge/UI-FastAPI%20%2B%20HTMX-009688)
-![Coverage 94%](https://img.shields.io/badge/coverage-94%25-brightgreen)
+![Coverage 95%](https://img.shields.io/badge/coverage-95%25-brightgreen)
 ![Demo cost $0](https://img.shields.io/badge/demo%20cost-%240-black)
 
 ![Agent Arena: side-by-side comparator, leaderboard and ACE before/after](docs/showcase.png)
 
 <img src="docs/media/demo.gif" alt="Demo: side-by-side run, step trace, leaderboard, ACE before/after" width="720">
 
-<sub><a href="docs/media/demo.mp4">Full demo video (MP4, 61 s, on-screen captions)</a> · live demo on the portfolio platform: <em>link pending</em></sub>
+<sub><a href="docs/media/demo.mp4">Full demo video (MP4, 63 s, English captions)</a> · recorded on a CPU-only laptop, no GPU: real Ollama runs replayed at $0</sub>
 
 </div>
 
@@ -359,7 +359,7 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md): `make check` must pass, tests cannot t
 
 Apache-2.0 ([`LICENSE`](LICENSE), [`NOTICE`](NOTICE)). Learning loop inspired by "Agentic Context Engineering" (arXiv 2510.04618); this is an independent minimal implementation, not a reproduction.
 
-**Author:** [danielyatacoblas](https://github.com/danielyatacoblas) · Portfolio: _link pending_.
+**Author:** [danielyatacoblas](https://github.com/danielyatacoblas).
 
 ---
 
