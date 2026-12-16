@@ -258,7 +258,7 @@ DeepSeek's hosted API is never used. Variable names are listed in [`.env.example
 
 ### Branching strategy (gitflow)
 
-`main` holds releases, `staging` is the pre-release check, `develop` integrates. Work goes in `feature/*`, `test/*`, `docs/*` and `chore/*` (CI, infra, release) branches merged with `--no-ff`; urgent fixes go in `hotfix/*` from `main`, merged back into `staging` and `develop`. This is the real history of v0.1.0:
+`main` holds releases, `staging` is the pre-release check, `develop` integrates. Work goes in `feature/*`, `test/*`, `docs/*` and `chore/*` (CI, infra, release) branches merged with `--no-ff`; urgent fixes go in `hotfix/*` from `main`, merged back into `staging` and `develop`. This is the real history up to v0.1.1:
 
 ```mermaid
 gitGraph
@@ -349,6 +349,28 @@ gitGraph
   merge develop
   checkout main
   merge staging tag: "v0.1.0"
+  checkout develop
+  branch feature/demo-video-en
+  commit id: "recorded models in form"
+  commit id: "English demo video script"
+  checkout develop
+  merge feature/demo-video-en
+  branch chore/ci-triggers
+  commit id: "CI triggers"
+  checkout develop
+  merge chore/ci-triggers
+  branch docs/media-en
+  commit id: "video + showcase"
+  checkout develop
+  merge docs/media-en
+  branch chore/release-0.1.1
+  commit id: "release 0.1.1"
+  checkout develop
+  merge chore/release-0.1.1
+  checkout staging
+  merge develop
+  checkout main
+  merge staging tag: "v0.1.1"
 ```
 
 ### How to contribute
