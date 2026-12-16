@@ -232,6 +232,9 @@ def test_replay_is_default_with_cassette_and_labeled(tmp_path: Path, prices: Pri
     _record_cassette(tape, prices)
     with TestClient(build(tmp_path, prices, cassette_path=tape)) as c:
         assert c.get("/healthz").json()["default_mode"] == "replay"
+        form = c.get("/").text  # el formulario propone lo grabado, no modelos pagos sin correr
+        assert 'value="claude-haiku-5-5"' in form
+        assert "gemini-3.5-flash-lite" not in form.split('class="models"')[1].split("</fieldset>")[0]
         run_url = start_run(c, model=["claude-haiku-5-5"], mode="replay")
         events = stream(c, run_url)
         run = events[-1][1]["runs"][0]
