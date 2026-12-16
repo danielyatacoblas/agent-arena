@@ -1,6 +1,6 @@
 [project]
 name = "agent-arena"
-version = "0.1.0"
+version = "0.1.1"
 description = "Laboratorio local para comparar agentes en Claude, Gemini y DeepSeek con trazas, evals y costos."
 readme = "README.md"
 authors = [
