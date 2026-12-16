@@ -25,7 +25,8 @@ from arena.providers.pricing import PriceTable
 from arena.trace.schema import RunTrace
 
 # Campos que cambian legítimamente al reproducir (cuándo, cómo y con qué cassette se corrió).
-IGNORED_PATHS = frozenset({"manifest.created_at", "manifest.mode", "manifest.cassette"})
+# Procedencia, no resultado: cuándo, cómo y con qué versión se grabó.
+IGNORED_PATHS = frozenset({"manifest.created_at", "manifest.mode", "manifest.cassette", "manifest.arena_version"})
 # Reloj de pared: el replay no espera la latencia grabada entre pasos.
 IGNORED_KEYS = frozenset({"latency_ms_p50", "latency_ms_p90"})
 FLOAT_TOLERANCE = 1e-9
