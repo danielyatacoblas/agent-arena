@@ -23,8 +23,9 @@ Con `ARENA_REPLAY_SPEED=40` en el entorno, el replay va 40 veces más rápido (a
 
 ## Guion para mostrarla (3 minutos)
 
-1. **Nueva corrida.** Tarea "reservas-001", modelos `ollama/qwen3:4b`, `ollama/llama3.2:3b` y
-   `ollama/deepseek-r1:8b`, modo Replay. Botón "Correr lado a lado".
+1. **Nueva corrida.** El formulario ya trae los modelos grabados (`ollama/qwen3:4b`,
+   `ollama/llama3.2:3b`, `ollama/deepseek-r1:8b`) y el modo Replay. Elige la tarea "reservas-001" y
+   botón "Correr lado a lado".
 2. **Comparador.** Las tres columnas se llenan paso a paso: tool calls, tokens, costo, TTFT y
    latencia. La primera llamada a `crear_reserva` falla a propósito. Punto a mostrar: qwen
    reintenta y confirma con el id real; los otros dos no.

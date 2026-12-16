@@ -2,6 +2,20 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.1.1] - 2026-12-15
+
+### Agregado
+- Video de demo en inglés con barra fija (laptop solo CPU, modelos locales, $0), tarjetas de
+  inicio (problema y solución) y de cierre (arquitectura y repo), y aviso de replay en cada corrida.
+- `docs/showcase.png` de 4736 px con tres paneles iguales y capturas en mayor resolución.
+
+### Cambiado
+- CI corre en `main`, `staging` y `develop`, en pull requests y a pedido (`workflow_dispatch`).
+- README: sin enlaces pendientes a la plataforma e insignia de cobertura al día.
+
+### Corregido
+- En replay, el formulario propone los modelos grabados en el cassette y no modelos pagos sin correr.
+
 ## [0.1.0] - 2026-12-04
 
 ### Agregado

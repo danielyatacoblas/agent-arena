@@ -49,6 +49,8 @@ STATIC_DIR = WEB_DIR / "static"
 PROJECT_ROOT = WEB_DIR.parents[2]
 
 DEFAULT_MODELS = ("claude-haiku-5-5", "gemini-3.5-flash-lite", "deepseek-v4.1-flash-maas")
+# Orden de columnas cuando el cassette trae estos modelos.
+REPLAY_ORDER = ("ollama/qwen3:4b", "ollama/llama3.2:3b", "ollama/deepseek-r1:8b")
 MAX_MODELS = 3
 MAX_BODY_BYTES = 16_000
 _RUN_ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
@@ -364,6 +366,18 @@ def load_ace(path: Path | None) -> dict[str, Any] | None:
     return cast(dict[str, Any], data) if isinstance(data, dict) else None
 
 
+def form_default_models(cassette: Path | None) -> list[str]:
+    """Columnas propuestas en el formulario. Con cassette, los modelos grabados (sin variantes
+    ``?...``): así la pantalla no sugiere que un modelo pago corrió."""
+    if cassette is None:
+        return list(DEFAULT_MODELS)
+    tape = Cassette.load(cassette)
+    recorded = {r.model for items in tape.entries.values() for r in items if "?" not in r.model}
+    order = {model: index for index, model in enumerate(REPLAY_ORDER)}
+    chosen = sorted(recorded, key=lambda m: (order.get(m, len(order)), m))[:3]
+    return chosen or list(DEFAULT_MODELS)
+
+
 def create_app(
     *,
     store_dir: str | Path,
@@ -400,6 +414,7 @@ def create_app(
     configured = (mode or os.environ.get("ARENA_MODE") or "").strip().lower()
     fallback_mode: WebMode = "replay" if has_cassette else "fake"
     default_mode: WebMode = configured if configured in WEB_MODES else fallback_mode
+    default_models = form_default_models(cassette if default_mode == "replay" and has_cassette else None)
 
     templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
     env_filters = cast(dict[str, Any], templates.env.filters)  # pyright: ignore[reportUnknownMemberType]
@@ -485,7 +500,7 @@ def create_app(
         ctx: dict[str, Any] = {
             "tasks": [(tid, e.label) for tid, e in catalog.entries().items()],
             "known_models": sorted(price_table.models),
-            "default_models": list(DEFAULT_MODELS),
+            "default_models": default_models,
             "modes": [(m, MODE_LABELS[m]) for m in WEB_MODES],
             "default_mode": default_mode,
             "has_cassette": has_cassette,
