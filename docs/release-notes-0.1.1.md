@@ -8,6 +8,7 @@ Polish release. No change to evals, providers or recorded results.
   trace, makes no model calls and costs $0.
 - **Web UI:** in replay mode the form proposes the recorded local models.
 - **Larger showcase and screenshots.**
+- **`arena verify`** can check recordings made by an earlier version.
 - **CI** also runs on `staging`, `develop` and on demand.
 
 The results are the ones published with 0.1.0 (`demo/export/`). Paid models: pending real run.

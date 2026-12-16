@@ -476,3 +476,11 @@ def test_cli_build_parser_registers_commands() -> None:
     args = parser.parse_args(["demo", "export", "--eval", "x"])
     assert args.out == "demo/export"
     assert args.demo_command == "export"
+
+
+def test_compare_ignores_the_version_that_recorded() -> None:
+    """Una versión nueva debe poder verificar lo grabado por una anterior."""
+    old = {"manifest": {"arena_version": "0.1.0", "seed": 0}}
+    new = {"manifest": {"arena_version": "0.1.1", "seed": 0}}
+    assert compare(old, new) == []
+    assert compare(old, {"manifest": {"arena_version": "0.1.1", "seed": 1}}) != []
