@@ -15,6 +15,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 
 ### Corregido
 - En replay, el formulario propone los modelos grabados en el cassette y no modelos pagos sin correr.
+- `arena verify` ya no falla al verificar con una versión nueva lo grabado con una anterior.
 
 ## [0.1.0] - 2026-12-04
 
